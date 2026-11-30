@@ -13,6 +13,7 @@ Inspired by [antfu/skills](https://github.com/antfu/skills): each skill lives in
 | [`mygo-intro-animation`](./skills/mygo-intro-animation) | First-run / install intro for myGo macOS apps: the product name hand-written over a breathing aurora, letters morphing into the logo, the logo flying into the main window as it fades in. |
 | [`surger`](./skills/surger) | Terminal-first Surge for Mac assistant for network diagnosis, proxy/node checks, safe profile edits, reloads, DNS fixes, and enhanced-mode/TUN troubleshooting. |
 | [`seo-geo-playbook`](./skills/seo-geo-playbook) | Full-stack Technical SEO & Generative Engine Optimization (GEO) playbook: multi-locale SSR/hreflang, AI crawler `robots.txt`, `/llms.txt`, Schema.org JSON-LD, IndexNow, high-information-gain pages, and a two-tier Googlebot verification gate. |
+| [`tweetapi`](./skills/tweetapi) | Query public X/Twitter data (users, tweets, search, lists, communities, trends) via the TweetAPI REST API with plain `curl` — a lightweight alternative to the TweetAPI MCP server. |
 
 More skills will land here over time. Each one is independently installable.
 
