@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extension Store Publish"
+  short_description: "Submit extension releases to Chrome and Edge stores"
+  default_prompt: "Use $extension-store-publish to check whether my extension's latest release is live on the Chrome Web Store and Edge Add-ons."
