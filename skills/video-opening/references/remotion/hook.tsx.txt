@@ -1,0 +1,354 @@
+// Hook scene of the Tailscale intro video (Remotion 4, 1920x1080, 30fps).
+// Extracted from scenes.tsx: everything above the WHAT scene. Imports theme.tsx / kit.tsx / net.tsx from this folder.
+
+/** Tailscale intro — one component per script scene, keyed to voice lines via useAt/useSince. */
+import React from 'react';
+import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import {C, SANS, DISPLAY, MONO, RAD, SH, Bubble, Question, Cuts, useAt, useSince, useScene, Mark, Center} from './theme';
+import {Shot, Callout, TermCard, Pill, R} from './kit';
+import {Ladder, withLadder, DARK, Logo, Laptop, Desktop, Server, Phone, AgentTerm, Wire, Packet, Lock, Cross, Check, Toggle, Avatar, Num, slamP, shake, lin, sp, P, LogoKey} from './net';
+
+const Dark: React.FC<{o?: number}> = ({o = 1}) => <AbsoluteFill style={{background: DARK.bg, opacity: o}} />;
+const Abs: React.FC<{x: number; y: number; children: React.ReactNode; style?: React.CSSProperties}> = ({x, y, children, style}) => (
+  <div style={{position: 'absolute', left: x, top: y, ...style}}>{children}</div>
+);
+/** absolutely placed element centred on (x, y) */
+const At: React.FC<{x: number; y: number; children: React.ReactNode; s?: number; o?: number; r?: number}> = ({x, y, children, s = 1, o = 1, r = 0}) => (
+  <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${s}) rotate(${r}deg)`, opacity: o}}>{children}</div>
+);
+const SVG: React.FC<{children: React.ReactNode}> = ({children}) => (
+  <svg width={1920} height={1080} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+    {children}
+  </svg>
+);
+const Title: React.FC<{children: React.ReactNode; e: number; dark?: boolean; size?: number}> = ({children, e, dark, size = 44}) => (
+  <div style={{fontFamily: SANS, fontWeight: 500, fontSize: size, color: dark ? DARK.text : C.ink, opacity: e, transform: `translateY(${(1 - e) * 16}px)`, whiteSpace: 'nowrap'}}>{children}</div>
+);
+
+// =====================================================================================
+// HOOK
+// =====================================================================================
+type Rect = [number, number, number, number];
+const mixR = (a: Rect, b: Rect, p: number) => a.map((v, i) => v + (b[i] - v) * p) as Rect;
+const TERMS: {k: 'claude' | 'codex' | 'pi'; name: string; slam: number; A: Rect; B: Rect}[] = [
+  {k: 'claude', name: 'Claude Code', slam: 0, A: [90, 250, 560, 400], B: [208, 291, 385, 260]},
+  {k: 'codex', name: 'Codex', slam: 66, A: [680, 250, 560, 400], B: [739, 269, 442, 264]},
+  {k: 'pi', name: 'Pi', slam: 98, A: [1270, 250, 560, 400], B: [1290, 262, 400, 262]},
+];
+
+const HookAgents: React.FC = () => {
+  const f = useCurrentFrame();
+  const s1 = useSince(1);
+  const s2 = useSince(2);
+  const s3 = useSince(3);
+  const p1 = lin(s1, 0, 16);
+  const p3 = lin(s3, 0, 18);
+  // world camera for line 3: shrink and shift left to make room for the phone
+  const cam = `translate(${-170 * p3}px, ${-40 * p3}px) scale(${1 - 0.14 * p3})`;
+  let sh = 0;
+  TERMS.forEach((t) => (sh += shake(f - t.slam, 12)));
+  const dev = p1;
+  const wire = lin(s2, 0, 20);
+  const steps = ['写代码', '跑测试', '部署上线'];
+  return (
+    <AbsoluteFill>
+      <Dark />
+      {/* faint dot grid */}
+      <AbsoluteFill style={{backgroundImage: `radial-gradient(${DARK.line} 2px, transparent 2px)`, backgroundSize: '48px 48px', opacity: 0.7}} />
+      <AbsoluteFill style={{transform: `translate(${sh}px, ${sh * 0.4}px)`}}>
+        <AbsoluteFill style={{transform: cam, transformOrigin: '960px 450px'}}>
+          {/* devices fade in around the shrinking terminals */}
+          <div style={{opacity: dev}}>
+            <Laptop w={520} dark style={{position: 'absolute', left: 140, top: 270}} label="MacBook" />
+            <Desktop w={480} dark style={{position: 'absolute', left: 720, top: 250}} label="台式机" />
+            <Server w={150} dark style={{position: 'absolute', left: 1720, top: 360}} label="云服务器" />
+          </div>
+          <SVG>
+            <Wire a={[400, 660]} b={[960, 690]} p={wire} color={C.brandLight} width={5} curve={-70} dash flow />
+            <Wire a={[960, 690]} b={[1640, 660]} p={lin(s2, 8, 28)} color={C.brandLight} width={5} curve={-70} dash flow />
+          </SVG>
+          {TERMS.map((t, i) => {
+            const s = f - t.slam;
+            const e = slamP(s);
+            const r = mixR(t.A, t.B, p1);
+            const extra = [0, 1].map((j) => sp(s1 - 22 - j * 8 - i * 4, 12));
+            return (
+              <React.Fragment key={t.k}>
+                <div style={{position: 'absolute', left: r[0], top: r[1], opacity: Math.min(1, s / 3 + (s >= 0 ? 0.3 : 0)), transform: `scale(${1.7 - 0.7 * e})`, transformOrigin: 'center'}}>
+                  <AgentTerm k={t.k} name={t.name} w={r[2]} h={r[3]} speed={5} font={Math.round(r[2] / 21)} />
+                </div>
+                {/* the logo slams in big over its terminal, then tucks away when we zoom out */}
+                <div style={{position: 'absolute', left: t.A[0] + t.A[2] / 2, top: t.A[1] + t.A[3] / 2 + 10, transform: `translate(-50%, -50%) scale(${(2.2 - 1.2 * e) * (1 - 0.6 * p1)}) translateY(${-150 * p1}px)`, opacity: (s < 0 ? 0 : Math.min(1, s / 2)) * (1 - p1)}}>
+                  <div style={{padding: 18, borderRadius: 64, background: DARK.bg, border: `3px solid ${DARK.strong}`}}>
+                    <Logo k={t.k} size={210} />
+                  </div>
+                </div>
+                {/* more agents pop in on each machine */}
+                {extra.map((x, j) => (
+                  <div key={j} style={{position: 'absolute', left: t.B[0] + t.B[2] - 150 + j * 40, top: t.B[1] + t.B[3] - 120 + j * 34, opacity: x, transform: `scale(${0.6 + 0.4 * x})`}}>
+                    <AgentTerm k={t.k} name="" w={170} h={110} bar={false} font={11} speed={4 + j} />
+                  </div>
+                ))}
+                {/* step labels for the workflow */}
+                <div style={{position: 'absolute', left: t.B[0] + t.B[2] / 2, top: 180, transform: `translate(-50%, 0) translateY(${(1 - sp(s2 - i * 8, 14)) * 20}px)`, opacity: sp(s2 - i * 8, 14)}}>
+                  <Pill tone={C.clay} size={34} style={{background: DARK.bar, color: C.brandLight}}>
+                    {i + 1} · {steps[i]}
+                  </Pill>
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </AbsoluteFill>
+        {/* phone slides up with the same Claude Code session */}
+        <div style={{position: 'absolute', left: 1650, top: 230 + (1 - sp(s3, 18)) * 900, opacity: s3 < 0 ? 0 : 1}}>
+          <Phone w={240} dark>
+            <div style={{position: 'absolute', inset: 0, paddingTop: 44}}>
+              <AgentTerm k="claude" name="Claude Code" w={230} h={440} font={12} speed={5} style={{border: 'none', borderRadius: 0}} />
+            </div>
+          </Phone>
+        </div>
+        <SVG>
+          <Wire a={[1640, 520]} b={[1420, 470]} p={lin(s3, 12, 26)} color={C.brandLight} width={5} dash flow />
+        </SVG>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+const HookNotAI: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = useSince(4);
+  const tiles: LogoKey[] = ['claude', 'chatgpt', 'codex', 'pi', 'claude', 'codex'];
+  const pos: P[] = [[330, 260], [1590, 250], [260, 720], [1650, 700], [700, 860], [1250, 120]];
+  const strike = lin(s, 44, 58);
+  const b = sp(s, 12);
+  return (
+    <AbsoluteFill>
+      <Dark />
+      {tiles.map((k, i) => {
+        const e = slamP(s - i * 3);
+        const drift = Math.sin((f + i * 40) / 30) * 10;
+        return (
+          <At key={i} x={pos[i][0]} y={pos[i][1] + drift} s={(0.5 + 0.5 * e) * (1 - 0.25 * strike)} o={Math.min(1, e) * (1 - 0.6 * strike)} r={(i % 2 ? 6 : -6) * (1 - e)}>
+            <Logo k={k} size={i > 3 ? 130 : 190} />
+          </At>
+        );
+      })}
+      <Center style={{marginTop: -60}}>
+        <div style={{position: 'relative'}}>
+          <Bubble e={b} dark size={140} pad="48px 88px" align="center">
+            又一个 AI？
+          </Bubble>
+          <div style={{position: 'absolute', left: 50, right: 50, top: '50%', height: 12, borderRadius: 12, background: C.red, transform: `scaleX(${strike})`, transformOrigin: 'left'}} />
+        </div>
+      </Center>
+    </AbsoluteFill>
+  );
+};
+
+/** the "lights on" reveal: devices on a white page meshed together, Tailscale slams into the centre */
+const MESH: {p: P; el: (d?: boolean) => React.ReactNode}[] = [
+  {p: [360, 330], el: () => <Laptop w={300} />},
+  {p: [1560, 320], el: () => <Desktop w={280} />},
+  {p: [420, 760], el: () => <Phone w={110} light />},
+  {p: [1500, 770], el: () => <Server w={130} />},
+];
+const Mesh: React.FC<{s: number; logoAt: number; showLogo?: boolean; label?: boolean}> = ({s, logoAt, showLogo = true, label = true}) => {
+  const f = useCurrentFrame();
+  const hub: P = [960, 450];
+  const ls = s - logoAt;
+  const le = slamP(ls);
+  const ring = lin(ls, 0, 22);
+  const pairs: [number, number][] = [[0, 1], [0, 2], [1, 3], [2, 3], [0, 3], [1, 2]];
+  return (
+    <>
+      <SVG>
+        {pairs.map(([a, b], i) => (
+          <Wire key={i} a={MESH[a].p} b={MESH[b].p} p={lin(s, 40 + i * 4, 58 + i * 4)} color={C.lineStrong} width={3} dash flow />
+        ))}
+        {MESH.map((m, i) => (
+          <Wire key={'h' + i} a={m.p} b={hub} p={lin(s, 48 + i * 4, 66 + i * 4)} color={C.clay} width={5} />
+        ))}
+        {MESH.map((m, i) => (s > 70 ? <Packet key={'k' + i} a={m.p} b={hub} t={(f + i * 13) / 40} r={8} /> : null))}
+        {showLogo && ls >= 0 ? <circle cx={hub[0]} cy={hub[1]} r={120 + ring * 260} fill="none" stroke={C.clay} strokeWidth={6 * (1 - ring)} opacity={1 - ring} /> : null}
+      </SVG>
+      {MESH.map((m, i) => {
+        const e = sp(s - i * 4, 14);
+        return (
+          <At key={i} x={m.p[0]} y={m.p[1]} s={0.8 + 0.2 * e} o={e}>
+            {m.el()}
+          </At>
+        );
+      })}
+      {showLogo ? (
+        <At x={hub[0]} y={hub[1] + shake(ls, 6)} s={ls < 0 ? 0 : 1.8 - 0.8 * le} o={ls < 0 ? 0 : Math.min(1, ls / 3)}>
+          <div style={{background: '#fff', borderRadius: 60}}>
+            <Logo k="tailscale" size={240} />
+          </div>
+        </At>
+      ) : (
+        <At x={hub[0]} y={hub[1]} s={1} o={sp(s - 40)}>
+          <div style={{width: 36, height: 36, borderRadius: 36, background: C.clay}} />
+        </At>
+      )}
+      {showLogo && label ? (
+        <At x={hub[0]} y={hub[1] + 225} o={sp(ls - 6, 12)} s={0.9 + 0.1 * sp(ls - 6, 12)}>
+          <div style={{fontFamily: DISPLAY, fontWeight: 700, fontSize: 96, color: C.ink, letterSpacing: 1}}>Tailscale</div>
+        </At>
+      ) : null}
+    </>
+  );
+};
+const HookReveal: React.FC = () => {
+  const s = useSince(5);
+  return (
+    <AbsoluteFill>
+      <Dark o={1 - lin(s, 0, 12)} />
+      <Mesh s={s} logoAt={99} />
+    </AbsoluteFill>
+  );
+};
+
+/** a person + their real post: avatar block on the left, tweet capture on the right */
+const PersonPost: React.FC<{at: number; avatar: string; name: string; sub: string; tags: string[]; img: string; iw: number; ih: number; h?: number; zoom?: Rect}> = ({at, avatar, name, sub, tags, img, iw, ih, h = 800}) => {
+  const s = useSince(at);
+  const a = slamP(s);
+  const c = sp(s - 8, 18);
+  const w = (iw / ih) * h;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 150, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 28}}>
+        <div style={{transform: `scale(${1.5 - 0.5 * a})`, opacity: Math.min(1, s / 3), transformOrigin: 'left center'}}>
+          <Avatar src={avatar} size={260} ring={C.claySoft} />
+        </div>
+        <div style={{fontFamily: DISPLAY, fontWeight: 700, fontSize: 104, color: C.ink, lineHeight: 1, opacity: sp(s - 4)}}>{name}</div>
+        <Title e={sp(s - 8)} size={44}>
+          {sub}
+        </Title>
+        <div style={{display: 'flex', gap: 16, flexWrap: 'wrap', maxWidth: 760}}>
+          {tags.map((t, i) => (
+            <Pill key={t} e={sp(s - 14 - i * 6)} size={32}>
+              {t}
+            </Pill>
+          ))}
+        </div>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          right: 120,
+          top: 90,
+          width: w,
+          height: h,
+          borderRadius: RAD.lg,
+          overflow: 'hidden',
+          boxShadow: SH.lg,
+          border: `2px solid ${C.line}`,
+          opacity: c,
+          transform: `translateX(${(1 - c) * 160}px) rotate(${(1 - c) * 4}deg)`,
+        }}
+      >
+        <Img src={staticFile(img)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + 0.03 * lin(s, 10, 120)})`}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const HookRex: React.FC = () => {
+  const s = useSince(7);
+  const g = slamP(s);
+  const r = slamP(s - 14);
+  const card = sp(s - 34, 16);
+  const on = lin(s - 60, 0, 8);
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', top: 130, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 80}}>
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, transform: `scale(${1.6 - 0.6 * g})`, opacity: Math.min(1, s / 3)}}>
+          <Logo k="ghostty" size={220} />
+          <Title e={1} size={36}>
+            Ghostty 作者
+          </Title>
+        </div>
+        <svg width={120} height={40} style={{opacity: sp(s - 8)}}>
+          <path d="M4 20 H104 M88 6 L106 20 L88 34" stroke={C.lineStrong} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, transform: `scale(${1.6 - 0.6 * r}) translateY(${shake(s - 14, 6)}px)`, opacity: s < 14 ? 0 : Math.min(1, (s - 14) / 3)}}>
+          <Logo k="rex" size={260} />
+          <Title e={1} size={36}>
+            新终端 Rex
+          </Title>
+        </div>
+      </div>
+      <div style={{position: 'absolute', left: '50%', top: 640, transform: `translateX(-50%) translateY(${(1 - card) * 30}px)`, opacity: card}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 40, padding: '36px 48px', borderRadius: RAD.lg, background: C.paper, border: `2px solid ${C.line}`, boxShadow: SH.md}}>
+          <Logo k="tailscale" size={88} />
+          <div style={{fontFamily: SANS, fontSize: 48, fontWeight: 500, color: C.ink, whiteSpace: 'nowrap'}}>Serve over Tailscale</div>
+          <Toggle on={on} size={120} />
+          <Pill tone={C.olive} e={sp(s - 66)} size={32}>
+            内置
+          </Pill>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Stat: React.FC<{big: string; label: string; e: number; s: number}> = ({big, label, e, s}) => (
+  <div style={{width: 640, height: 460, borderRadius: RAD.lg, background: C.paper, border: `2px solid ${C.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, opacity: s < 0 ? 0 : Math.min(1, s / 3), transform: `scale(${1.5 - 0.5 * e}) translateY(${shake(s, 6)}px)`}}>
+    <div style={{fontFamily: DISPLAY, fontWeight: 700, fontSize: 200, lineHeight: 1, color: C.clay}}>{big}</div>
+    <div style={{fontFamily: SANS, fontWeight: 500, fontSize: 56, color: C.ink}}>{label}</div>
+  </div>
+);
+const HookFree: React.FC = () => {
+  const s = useSince(8);
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', top: 170, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 80}}>
+        <Stat big="$0" label="个人用免费" e={slamP(s - 6)} s={s - 6} />
+        <Stat big="∞" label="设备数量不限" e={slamP(s - 44)} s={s - 44} />
+      </div>
+      <div style={{position: 'absolute', top: 700, left: 0, right: 0, textAlign: 'center', fontFamily: SANS, fontSize: 34, color: C.sub, opacity: sp(s - 56)}}>Personal 版：最多 6 个用户，非商业使用</div>
+    </AbsoluteFill>
+  );
+};
+
+const HookMac: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = useSince(9);
+  const a = sp(s, 18);
+  const b = sp(s - 10, 18);
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 150, top: 170, opacity: a, transform: `translateX(${(1 - a) * -80}px)`}}>
+        <Laptop w={980} label="我的 Mac">
+          <Img src={staticFile('shots/06_devices.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </Laptop>
+      </div>
+      <div style={{position: 'absolute', left: 1430, top: 120, opacity: b, transform: `translateY(${(1 - b) * 200}px)`}}>
+        <Phone w={330} label="我的 iPhone">
+          <Img src={staticFile('shots/07_phone_taildrop.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </Phone>
+      </div>
+      <SVG>
+        <Wire a={[1140, 480]} b={[1420, 480]} p={lin(s, 20, 34)} color={C.clay} width={6} dash flow />
+        {s > 34 ? <Packet a={[1140, 480]} b={[1420, 480]} t={f / 24} r={10} /> : null}
+      </SVG>
+    </AbsoluteFill>
+  );
+};
+
+const Hook: React.FC = () => (
+  <Cuts
+    plan={[
+      [0, <HookAgents />],
+      [4, <HookNotAI />],
+      [5, <HookReveal />],
+      [6, <PersonPost at={6} avatar="avatars/dhh.png" name="DHH" sub="Ruby on Rails 之父" tags={['Omarchy Linux', '内置 Tailscale 面板']} img="x/dhh_omarchy_panel.png" iw={979} ih={1232} />],
+      [7, <HookRex />],
+      [8, <HookFree />],
+      [9, <HookMac />],
+    ]}
+  />
+);
+
+export const SCENES = {hook: Hook};

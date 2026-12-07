@@ -15,6 +15,7 @@ Inspired by [antfu/skills](https://github.com/antfu/skills): each skill lives in
 | [`seo-geo-playbook`](./skills/seo-geo-playbook) | Full-stack Technical SEO & Generative Engine Optimization (GEO) playbook: multi-locale SSR/hreflang, AI crawler `robots.txt`, `/llms.txt`, Schema.org JSON-LD, IndexNow, high-information-gain pages, and a two-tier Googlebot verification gate. |
 | [`tweetapi`](./skills/tweetapi) | Query public X/Twitter data (users, tweets, search, lists, communities, trends) via the TweetAPI REST API with plain `curl` — a lightweight alternative to the TweetAPI MCP server. |
 | [`extension-store-publish`](./skills/extension-store-publish) | Submit a browser extension's newest GitHub Release to the Chrome Web Store (API v2, service account) and Edge Add-ons, skip while a version is in review, and watch for new releases with a macOS launchd schedule. |
+| [`video-opening`](./skills/video-opening) | 产品/工具视频开场钩子六拍公式：痛点连问 → 反转 → 揭晓 → 借势 → 门槛 → 承诺。产出台词、分镜、配音节奏和卡点音效，附 Remotion 实现。 |
 
 More skills will land here over time. Each one is independently installable.
 
