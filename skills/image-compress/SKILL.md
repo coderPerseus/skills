@@ -1,6 +1,6 @@
 ---
 name: image-compress
-description: 批量压缩图片并按序号改名（如 pstack-1 … pstack-7），默认转 WebP、保持原尺寸、文字不糊，也能出 JPG / PNG、限制最大宽度。用户说"压缩图片""压缩这些图""图片太大""批量改名""压一下再发小红书/公众号/博客"，或者在对话里贴了几张图让你压缩、改名、减小体积时使用。Compress and batch-rename images (webp/jpg/png) with cwebp, cjpeg, pngquant, ffmpeg or sips.
+description: 批量压缩图片并按序号改名（如 pstack-1 … pstack-7），默认转 WebP、保持原尺寸、文字不糊，也能出 JPG / PNG、限制最大宽度。用户说"压缩图片""压缩这些图""图片太大""批量改名""压一下再发小红书/公众号/博客"，或者在对话里贴了几张图要求压缩、改名、减小体积时使用。Compress and batch-rename images (webp/jpg/png) with cwebp, cjpeg, pngquant, ffmpeg or sips.
 ---
 
 # image-compress：批量压缩图片并按序号改名
@@ -16,8 +16,9 @@ description: 批量压缩图片并按序号改名（如 pstack-1 … pstack-7）
 3. **定输出位置。** 用户说了就用用户的；没说就放 `~/Downloads/<名字>/`。不要写进当前代码仓库，也不要覆盖原图。
 4. **压缩。**
    ```bash
-   python3 <本 skill 目录>/scripts/compress.py <文件或文件夹…> -o ~/Downloads/pstack --name pstack
+   python3 <skill>/scripts/compress.py <文件或文件夹…> -o ~/Downloads/pstack --name pstack
    ```
+   `<skill>` 指本 skill 目录（SKILL.md 所在目录）。
 5. **检查。** 解码一张输出图，裁一块有小字的地方看看（`dwebp x.webp -o /tmp/x.png`，或 `ffmpeg -i x.webp x.png`，再用 `sips -c 高 宽 --cropOffset y x`），确认中文小字边缘清楚、没有色块。糊了就把 `-q` 调高 5–10 再压一次。
 6. **汇报。** 给一张表：新文件名、对应哪张图（封面 / 1/6…）、压缩前后大小；再说总共小了多少、尺寸和格式、输出在哪个文件夹；**明确说用的是什么顺序**，如果和用户贴的顺序不同，告诉用户怎么反过来。
 
@@ -31,7 +32,7 @@ description: 批量压缩图片并按序号改名（如 pstack-1 … pstack-7）
 | `--order given\|reverse` | 按参数顺序（文件夹按自然名排序）/ 反过来 | given |
 | `--format webp\|jpg\|png\|keep` | 输出格式；keep 保留原格式 | webp |
 | `-q N` | 质量 0–100 | 75 |
-| `--max-width W` | 比 W 宽的缩到 W，不放大 | 不缩 |
+| `--max-width W` | 比 W 宽的缩到 W，不放大；用户没要求就不加 | 不缩 |
 | `--lossless` | 无损 WebP（截图、纯色 UI） | 关 |
 | `--dry-run` | 只打印计划，不写文件 | 关 |
 
@@ -55,9 +56,3 @@ brew install ffmpeg     # 兜底，什么格式都能读
 ```
 
 macOS 自带 `sips`，没有 ffmpeg 时也能出 JPG。
-
-## 不要做的事
-
-- 不要覆盖、删除原图；输出永远写到新文件夹。
-- 不要默认缩小尺寸——用户没说就保持原尺寸。
-- 不要看都不看就按贴图顺序编号；先看页码，再说明用了什么顺序。

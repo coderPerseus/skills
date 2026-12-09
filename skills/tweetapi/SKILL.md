@@ -1,11 +1,11 @@
 ---
-name: "tweetapi"
-description: "Query public X/Twitter data (users, tweets, search, lists, communities, trends) via the TweetAPI REST API with curl. Use when the user asks to look up tweets, profiles, followers or search X."
+name: tweetapi
+description: Queries public X/Twitter data (users, tweets, search, lists, communities, trends) through the TweetAPI REST API with curl. Use when the user asks to look up tweets, profiles or followers, or to search X ("查一下 @xxx 最近的推文", "搜一下 X 上关于 xxx 的讨论").
 ---
 
 # TweetAPI (REST, read-only)
 
-Lightweight alternative to the TweetAPI MCP server: call the REST API directly with curl.
+Lightweight alternative to the TweetAPI MCP server: call the REST API directly with curl (`jq` optional).
 
 ## Setup
 - API key must be in env var `TWEETAPI_API_KEY` (create at https://tweetapi.com/dashboard → API Keys; the full key is shown only once).

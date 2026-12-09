@@ -184,6 +184,16 @@ For each link in the chain, you must have evidence:
 
 **Don't accept "probably" as evidence.** Confirm via grep, type inspection, or a one-off test call.
 
+### 3.3 Partial fixes
+
+It's common to fix the proximate cause and discover the bug isn't fully gone. **Don't celebrate prematurely**. The success criterion from Phase 0 is your only gate.
+
+Worked example (see case study):
+
+1. Upgraded library — `getVideos.length` still 0 → not done.
+2. Bypassed library getter via memo — got 30 videos but `medianViews: 30` (way too low) → not done.
+3. Expanded K/M/B units — `medianViews: 27500` ✅ matches expected magnitude → done.
+
 ### 3.4 Source hierarchy for external evidence
 
 When a link in the cause chain requires external knowledge — "did this library change behavior?", "what does this API actually return?", "is this a known framework quirk?" — the *quality of your source* directly determines the quality of your root cause. Follow this order strictly:
@@ -224,16 +234,6 @@ The failure mode is consistent: these sources confidently misattribute the cause
 Every external URL you consulted to confirm a link in the cause chain must be listed in the bug report under "Investigation" or "References". This makes the report auditable and lets future readers re-check whether the source is still valid.
 
 If you cannot find a Tier 1 or Tier 2 source for a claim, **the claim is a guess** — go back to Phase 2 and instrument to prove it locally, instead of borrowing someone else's wrong answer.
-
-### 3.3 Partial fixes
-
-It's common to fix the proximate cause and discover the bug isn't fully gone. **Don't celebrate prematurely**. The success criterion from Phase 0 is your only gate.
-
-Worked example (see case study):
-
-1. Upgraded library — `getVideos.length` still 0 → not done.
-2. Bypassed library getter via memo — got 30 videos but `medianViews: 30` (way too low) → not done.
-3. Expanded K/M/B units — `medianViews: 27500` ✅ matches expected magnitude → done.
 
 ## §4 Surgical Fix & Verify
 

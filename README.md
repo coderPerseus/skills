@@ -1,92 +1,70 @@
-# luckySnail / skills
+# coderPerseus / skills
 
-A curated collection of portable agent skills, designed to work in both **Claude Code** and **OpenAI Codex CLI** from a single source — no per-tool forks.
-
-Inspired by [antfu/skills](https://github.com/antfu/skills): each skill lives in its own folder under `skills/`, with a `SKILL.md` entry point plus any references / templates / scripts it needs.
+Agent skills that work in both **Claude Code** and **OpenAI Codex CLI** from one source tree, following the [Agent Skills spec](https://agentskills.io/specification). Layout inspired by [antfu/skills](https://github.com/antfu/skills).
 
 ## Skills
 
-| Skill | Description |
-|---|---|
-| [`bug-hunt`](./skills/bug-hunt) | Five-phase, evidence-driven root-cause debugging methodology. Enforces multi-layered cause chains, structured log discipline, and a bug-report artifact. |
-| [`pdf-to-epub`](./skills/pdf-to-epub) | Convert a PDF book to a reflowable EPUB: strip running headers/footers/watermarks, rebuild paragraphs, split chapters from bookmarks or running headers. |
-| [`mygo-intro-animation`](./skills/mygo-intro-animation) | First-run / install intro for myGo macOS apps: the product name hand-written over a breathing aurora, letters morphing into the logo, the logo flying into the main window as it fades in. |
-| [`surger`](./skills/surger) | Terminal-first Surge for Mac assistant for network diagnosis, proxy/node checks, safe profile edits, reloads, DNS fixes, and enhanced-mode/TUN troubleshooting. |
-| [`seo-geo-playbook`](./skills/seo-geo-playbook) | Full-stack Technical SEO & Generative Engine Optimization (GEO) playbook: multi-locale SSR/hreflang, AI crawler `robots.txt`, `/llms.txt`, Schema.org JSON-LD, IndexNow, high-information-gain pages, and a two-tier Googlebot verification gate. |
-| [`tweetapi`](./skills/tweetapi) | Query public X/Twitter data (users, tweets, search, lists, communities, trends) via the TweetAPI REST API with plain `curl` — a lightweight alternative to the TweetAPI MCP server. |
-| [`extension-store-publish`](./skills/extension-store-publish) | Submit a browser extension's newest GitHub Release to the Chrome Web Store (API v2, service account) and Edge Add-ons, skip while a version is in review, and watch for new releases with a macOS launchd schedule. |
-| [`video-opening`](./skills/video-opening) | 产品/工具视频开场钩子六拍公式：痛点连问 → 反转 → 揭晓 → 借势 → 门槛 → 承诺。产出台词、分镜、配音节奏和卡点音效，附 Remotion 实现。 |
-| [`zh-explainer-video`](./skills/zh-explainer-video) | 文章、论文或 AI 产品发布做成中文讲解/评测视频：调研实测、去 AI 腔写稿（可选 Codex + Gemini 重写）、豆包配音、ChatGPT 插画、Remotion 动画、混音、截图 QA，交付成片、封面、字幕和发布文案。 |
-| [`publish-video`](./skills/publish-video) | 成片发布到抖音、小红书、B站、YouTube、视频号和微信公众号：本地合规预检（字数、规格、极限词、导流、外链、AI 声明），在已登录的 Chrome 里逐平台填表并勾选 AI 声明，停在发布按钮前，最终发布永远由用户自己点。 |
-| [`product-cover`](./skills/product-cover) | 产品教程/评测视频的"官方感"封面：用产品自己的 logo 和配色，在已登录的 Chrome 里用 ChatGPT 图像生成一次出齐 3:4、16:9、4:3，不放插画和截图；脚本按比例命名、导出 PNG/JPG、生成手机缩略图并检查各平台裁切会不会切到字。 |
-| [`image-compress`](./skills/image-compress) | 批量压缩图片并按序号改名（`pstack-1`…）：默认转 WebP、保持原尺寸、中文小字不糊，也能出 JPG / PNG、限宽；先看页码定阅读顺序，压完裁一块小字检查。只用 Python 标准库，调用本机 cwebp / cjpeg / pngquant / ffmpeg / sips。 |
+| Skill | What it does | Needs |
+|---|---|---|
+| [`bug-hunt`](./skills/bug-hunt) | Five-phase, evidence-driven root-cause debugging: repro, layer table, prefixed logs, multi-layer cause chain, surgical fix, bug report in `docs/`. | — |
+| [`extension-store-publish`](./skills/extension-store-publish) | Submit a browser extension's newest GitHub Release to the Chrome Web Store and Edge Add-ons, skip while a version is in review, watch for releases with launchd. | Node 22.18+, store API credentials |
+| [`image-compress`](./skills/image-compress) | 批量压缩图片并按序号改名（`pstack-1`…）：默认 WebP、保持原尺寸、中文小字不糊，也能出 JPG / PNG、限宽。 | cwebp / cjpeg / pngquant / ffmpeg / sips（任一） |
+| [`mygo-intro-animation`](./skills/mygo-intro-animation) | First-run intro for myGo macOS apps: the name hand-written over a breathing aurora, letters morphing into the logo, the logo flying into the main window. | Go, myGo |
+| [`pdf-to-epub`](./skills/pdf-to-epub) | Convert a text-layer PDF book to a reflowable EPUB: strip running headers and watermarks, rebuild paragraphs, split chapters. | Python, pymupdf, ebooklib |
+| [`polish-spoken-video`](./skills/polish-spoken-video) | 精修口播 / 录屏视频：去卡顿、重说和空白，保留演示，加柔和灰底字幕，直接交付成片。 | ffmpeg (libass), MLX Whisper |
+| [`product-cover`](./skills/product-cover) | 产品教程 / 评测视频的"官方感"封面：产品 logo + 三行字 + 品牌色光晕，ChatGPT 一次出齐 3:4、16:9、4:3，并检查平台裁切。 | Claude in Chrome, Pillow |
+| [`publish-video`](./skills/publish-video) | 成片发布到抖音、小红书、B站、YouTube、视频号和公众号：本地合规预检，在已登录的 Chrome 里逐平台填表、勾选 AI 声明，最终发布由用户自己点。 | Python 3.10+, ffprobe, Claude in Chrome |
+| [`seo-geo-playbook`](./skills/seo-geo-playbook) | Technical SEO + GEO for multi-locale Next.js sites: SSR `hreflang`, AI-crawler `robots.txt`, `/llms.txt`, JSON-LD, IndexNow, two-tier verification gate. | — |
+| [`surger`](./skills/surger) | Terminal-first Surge for Mac assistant: network diagnosis, node checks, safe profile edits, reloads, DNS and TUN troubleshooting. | Surge for Mac |
+| [`tweetapi`](./skills/tweetapi) | Query public X/Twitter data (users, tweets, search, lists, communities, trends) through the TweetAPI REST API with `curl`. | `TWEETAPI_API_KEY` |
+| [`video-opening`](./skills/video-opening) | 产品 / 工具视频开场六拍公式：痛点连问 → 反转 → 揭晓 → 借势 → 门槛 → 承诺，出台词、分镜、配音节奏和卡点音效，附 Remotion 代码。 | — |
+| [`zh-explainer-video`](./skills/zh-explainer-video) | 文章、论文或 AI 产品发布做成中文讲解 / 评测 / 实操教程视频：调研实测、写稿、豆包配音、ChatGPT 插画、Remotion 动画、混音、QA，交付成片、封面、字幕和发布文案。 | Python, FFmpeg, Node, Claude in Chrome, 豆包 TTS |
 
-More skills will land here over time. Each one is independently installable.
+The video skills chain together: `zh-explainer-video` writes product openings with `video-opening`, makes product covers with `product-cover`, and hands the finished video to `publish-video`.
+
+## Install
+
+```bash
+git clone https://github.com/coderPerseus/skills ~/code/personal/skills
+~/code/personal/skills/scripts/install.sh
+```
+
+The installer symlinks every `skills/*/` into `~/.claude/skills/<name>` and `~/.agents/skills/<name>`, so `git pull` updates take effect immediately. Re-running is safe.
+
+| Flag | Effect |
+|---|---|
+| `--claude` | Claude Code only |
+| `--codex` | Codex CLI only |
+| `--only NAME` | One skill only |
+| `--project DIR` | Also install into `DIR/.claude/skills` and `DIR/.agents/skills` |
 
 ## Layout
 
 ```
-skills-luckySnail/
-├── README.md                    # this file — index of all skills
-├── scripts/
-│   └── install.sh               # repo-wide installer (links every skill)
-└── skills/
-    └── bug-hunt/
-        ├── SKILL.md             # entry, used by both Claude Code and Codex
-        ├── README.md            # per-skill docs
-        ├── references/          # deep-dive playbooks, case studies
-        ├── templates/           # copy-paste artifacts (bug report, log snippets)
-        ├── scripts/             # per-skill installer
-        └── examples/
+skills/<name>/
+├── SKILL.md        # required: frontmatter + instructions, loaded when the skill triggers
+├── references/     # detail loaded on demand, linked from SKILL.md (one level deep)
+├── scripts/        # code the agent runs
+├── assets/         # templates and files used in the output
+└── agents/         # optional Codex UI metadata (openai.yaml)
 ```
 
-Each `skills/<name>/` is a self-contained skill directory. You can symlink it into your tool's skills folder directly, or use the helpers below.
+Some skills add their own folders (`templates/`, `rules/`, `examples/`, `evals/`, `tests/`). Code meant to be read rather than run is stored as `*.ts.txt` / `*.go.txt` so tools do not compile it.
 
-## Install
+## Authoring rules
 
-### All skills at once
+1. **Frontmatter is `name` and `description` only** — the subset both tools read.
+   - `name`: lowercase letters, digits and single hyphens, ≤ 64 chars, equal to the folder name.
+   - `description`: ≤ 1024 chars, plain text, says what the skill does **and when to use it** ("Use when …" / "…时使用"), with the phrases users actually say. It is the only thing the agent sees before the skill triggers, so "When to use" sections in the body are wasted.
+2. **Keep `SKILL.md` short** (well under 500 lines): the workflow and the hard rules. Move detail into `references/` and link it with a relative path, one level deep.
+3. **One source of truth.** A rule or number lives in one place (the SKILL.md, a reference, or a script's config) and the rest link to it. When skills share a procedure, one skill owns it and the others point to that skill by name.
+4. **Rules, not stories.** Write the rule and, if useful, a one-line reason. Leave out project histories and dates unless they mark when a fact was verified.
+5. **Paths.** Write paths relative to the skill folder. Commands run from another directory use `<skill>/scripts/…`, with `<skill>` defined once near the top. No `${CLAUDE_SKILL_DIR}`, no `` !`command` `` blocks.
+6. **Validate** before committing:
 
-```bash
-git clone https://github.com/luckySnail/skills ~/code/personal/skills-luckySnail
-~/code/personal/skills-luckySnail/scripts/install.sh
-```
-
-The installer symlinks every `skills/*/` into both `~/.claude/skills/<name>` and `~/.agents/skills/<name>`. Re-running is safe — symlinks pick up edits after `git pull`.
-
-Flags:
-
-- `--claude` — Claude Code only
-- `--codex` — Codex CLI only
-- `--project DIR` — also install project-level into `DIR/.claude/skills` and `DIR/.agents/skills`
-- `--only NAME` — install just one skill (e.g. `--only bug-hunt`)
-
-### One skill only
-
-Every skill also ships its own installer:
-
-```bash
-./skills/bug-hunt/scripts/install.sh
-```
-
-Or symlink by hand — see the per-skill README for details.
-
-## Authoring a new skill
-
-1. Create `skills/<your-skill>/SKILL.md` with frontmatter:
+   ```bash
+   python3 scripts/validate.py
    ```
-   ---
-   name: <your-skill>
-   description: <when this skill should auto-invoke — be specific>
-   ---
-   ```
-2. Keep the body to the cross-tool subset of SKILL.md syntax:
-   - Plain Markdown only.
-   - Reference subfiles by relative path (`references/foo.md`).
-   - No `${CLAUDE_SKILL_DIR}` substitution, no dynamic `` !`command` `` blocks, no tool-specific frontmatter fields.
-3. Add a row to the **Skills** table above.
-4. (Optional) Add a `scripts/install.sh` for single-skill installs.
-
-This means a single source directory works in both Claude Code and Codex without forks.
 
 ## License
 

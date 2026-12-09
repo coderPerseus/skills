@@ -5,11 +5,9 @@ description: 给产品使用教程、新手入门、功能评测类视频做"像
 
 # product-cover：像官方出品的产品教程封面
 
-这个 skill 来自一期 Codex 新手教程视频（2026-12）。封面改了三版，用户的反馈决定了下面的规则：
+画面只用产品自己的 logo、配色和三行字，让人觉得是官方出品。插画显得"AI 味太重"，App 截图缩到封面里看不清、还显得乱，这两条路都被用户否过。定稿样例见 `examples/codex/`。
 
-1. **v1 机器人插画 → "AI 味太重"**。产品教程的封面要用这个产品自己的配色、元素和 logo，让人觉得是官方出品。
-2. **v2 图标 + 标题 + App 截图 → "不要配图，太丑了"**。截图缩到封面里看不清，还显得乱。
-3. **v3 只有图标 + 三行字 + 一团品牌色光晕 → 通过**。成品见 `examples/codex/`。
+下文 `<skill>` 指本 skill 目录（SKILL.md 所在目录），`references/`、`examples/` 也在其中。依赖：Claude in Chrome（Chrome 里已登录 ChatGPT）、Python 3 + Pillow；`get_app_icon.sh` 只在 macOS 上可用。
 
 ## 硬规则
 
@@ -24,7 +22,7 @@ description: 给产品使用教程、新手入门、功能评测类视频做"像
 
 | 行 | 作用 | 例子 | 样式 |
 |---|---|---|---|
-| 1 | 时效 / 形式 | 2026 年 12 月最新版 · 全程实操 | 中灰小字 |
+| 1 | 时效 / 形式 | {年} 年 {月} 月最新版 · 全程实操 | 中灰小字 |
 | 2 | 产品名 + 主题 | Codex 新手入门 | 黑色超大字 |
 | 3 | 结果承诺 | 从零做出第一个应用 | 黑色大字 |
 
@@ -35,25 +33,25 @@ description: 给产品使用教程、新手入门、功能评测类视频做"像
 ### 1. 准备品牌素材
 
 - 拿到官方 logo 的高清 PNG，越大越好，至少 512px。来源按优先级：
-  - 本机装了这个 App：`scripts/get_app_icon.sh /Applications/<App>.app out.png`，从 .icns 导出 1024px。
+  - 本机装了这个 App：`<skill>/scripts/get_app_icon.sh /Applications/<App>.app out.png`，从 .icns 导出 1024px。
   - 官网的 press kit 或 brand 页面。
   - 官网的 `apple-touch-icon`。
   - 项目里现成的 logo 素材，比如视频工程的 `public/logos/`。
 - 记下品牌主色。光晕颜色就取 logo 的主色。
 
-### 2. 在 ChatGPT 里生成（细节见 `references/chatgpt-chrome.md`）
+### 2. 在 ChatGPT 里生成（细节见 [references/chatgpt-chrome.md](references/chatgpt-chrome.md)）
 
 1. 用 Claude in Chrome 在**用户已登录的 Chrome** 里新开标签页，打开 chatgpt.com，新建对话。
 2. 用 `file_upload` 把 logo 传进隐藏的「添加照片」input。
-3. 在输入框的工具菜单里选「创建图像」，然后发送 3:4 提示词。提示词模板见 `references/prompts.md`，**整段写成一行**。
+3. 在输入框的工具菜单里选「创建图像」，然后发送 3:4 提示词。提示词模板见 [references/prompts.md](references/prompts.md)，**整段写成一行**。
 4. 等待约 40–90 秒。判断是否生成完：`[data-testid=stop-button]` 消失，并且 `main img` 里出现新的大图。
 5. 截图看效果，不满意就在同一对话里改。满意后，依次发送 16:9 和 4:3 的提示词。
-6. 用 `scripts/bundle_download.js` 把最后 3 张图打成一个 JSON，只触发一次下载。Chrome 对一个标签页只放行一次自动下载。
+6. 用 `<skill>/scripts/bundle_download.js` 把最后 3 张图打成一个 JSON，只触发一次下载。Chrome 对一个标签页只放行一次自动下载。
 
 ### 3. 解包、转格式、检查
 
 ```bash
-python3 -I <skill 目录>/scripts/finalize.py ~/Downloads/cover_bundle.json <输出目录> --name cover
+python3 -I <skill>/scripts/finalize.py ~/Downloads/cover_bundle.json <输出目录> --name cover
 rm ~/Downloads/cover_bundle.json
 ```
 

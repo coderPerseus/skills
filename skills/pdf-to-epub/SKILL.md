@@ -1,31 +1,21 @@
 ---
 name: pdf-to-epub
-description: Convert a PDF book into a reflowable EPUB (strip running headers/footers/watermarks, rebuild paragraphs, split chapters). Use when the user asks to 转 EPUB / PDF 转电子书 / convert PDF to EPUB / Calibre 效果不好 / 扫描件转 EPUB, or runs /pdf-to-epub.
+description: Converts a PDF book with a text layer into a reflowable EPUB - strips running headers, footers and watermarks, rebuilds paragraphs, splits chapters from bookmarks or running headers. Use when the user asks to convert a PDF to EPUB ("转 EPUB", "PDF 转电子书", "Calibre 转完断行/页眉很乱"). Not for PDF forms, merging PDFs or Markdown to EPUB.
 ---
 
 # pdf-to-epub
 
 Turn a PDF book into a reflowable EPUB. Prefer the bundled converter over Calibre for Chinese/English **text-layer** books. Do not hardcode page maps or book-specific regexes — the script is the converter.
 
-## When to use
-
-- "把这本 PDF 转成 EPUB"
-- "PDF 转电子书 / convert this PDF to EPUB"
-- "Calibre 转完断行/页眉很乱"
-- Explicit `/pdf-to-epub`
-
-Do **not** use for: PDF form filling, merging PDFs, Markdown→EPUB, or "turn this book into a study skill".
-
 ## Convert
 
-Resolve `scripts/pdf_to_epub.py` from this skill directory (the folder that contains this `SKILL.md`).
+Paths are relative to this skill's directory. Dependencies: `pymupdf`, `ebooklib` (`python3 -m pip install -r requirements.txt` if the import fails).
 
 ```bash
-python3 -m pip install -r requirements.txt
 python3 scripts/pdf_to_epub.py "/path/to/book.pdf" -o "/path/to/book.epub"
 ```
 
-Optional: `--title` `--author` (repeatable) `--inspect` (JSON plan, no write).
+Optional: `--title`, `--author` (repeatable), `--inspect` (print the JSON plan, write nothing), `--min-text-ratio` (scan threshold, default 0.45).
 
 The script prints JSON: `text_ratio`, `chapter_source` (`bookmarks` | `running-headers` | `single`), chapter titles, output path.
 
@@ -43,7 +33,7 @@ Never rebuild the EPUB with a per-book page table in the agent prompt. If chapte
 
 Owned by `scripts/pdf_to_epub.py`:
 
-- Reject scans below `--min-text-ratio` (default 0.45)
+- Reject scans below `--min-text-ratio`
 - Drop running headers/footers/watermarks by **frequency and shape**, not book-specific strings
 - Split chapters: PDF bookmarks first, else running-header title changes, else one chapter
 - Reflow line-broken paragraphs (CJK joins without extra spaces)

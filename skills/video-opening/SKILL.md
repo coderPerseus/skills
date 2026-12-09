@@ -5,7 +5,7 @@ description: 给产品、工具、AI 应用类视频写开场（前 5–35 秒�
 
 # video-opening：产品视频开场六拍公式
 
-这套公式来自一支 Tailscale 介绍视频（2026-12，开场 35 秒、10 句）。在它之前，Rex 终端那期用悬念问句开场（"重启后 AI 还记得吗？"），作者评价"不是很好"：观众不知道这期和自己有什么关系。改用这套公式后，作者认可了。
+下文的实例来自一支 Tailscale 介绍视频（开场 35 秒、10 句）。悬念问句式开场（如"重启后 AI 还记得吗？"）被用户否过：观众不知道这期和自己有什么关系。
 
 ## 一句话逻辑
 
@@ -30,7 +30,7 @@ description: 给产品、工具、AI 应用类视频写开场（前 5–35 秒�
 
 - **长度**：6–10 句，20–35 秒。**前 5 秒内必须出现第一个观众认识的明星产品 logo，并说完第一句痛点。**
 - **配音**：
-  - 开场语速比正文快。用豆包 TTS 时开场设 rate +20，正文设 0。
+  - 开场语速比正文快：开场 rate +20，正文 0。用 zh-explainer-video 的 `tts.py` 时，在 `script.json` 开场那个 scene 里写 `"rate": 20` 和 `"style": "<语气指令>"`。
   - 开场配"语速快、干脆、有冲劲"的风格指令。
   - 开场句间隔约 0.12 秒，正文句间留出呼吸。
   - ③后停 0.8 秒，⑥后停 0.6 秒。
@@ -72,12 +72,14 @@ description: 给产品、工具、AI 应用类视频写开场（前 5–35 秒�
    - 按六拍模板写。每句字幕 ≤ 20 字，问句以全角"？"结尾。
    - 配音文本里，英文缩写和数字写成能读顺的样子，比如"D H H"。
 5. **出分镜表**：每句对应一个画面，标出砸入时间点和音效，先给用户看。
-6. **实现**（用 Remotion 时）：
-   - 参考 `references/remotion/`。
-   - `hook.tsx.txt` 是完整的开场场景，组件包括 `HookAgents`、`HookNotAI`、`HookReveal`、`PersonPost`、`HookRex`、`HookFree`、`HookMac`。
-   - `net.tsx.txt` 提供设备、连线、数据包、logo、砸入、抖屏这些基础件。
-   - `theme.tsx.txt` 和 `kit.tsx.txt` 提供 `Cuts`、`useSince`、`Bubble`、`Pill` 等。
-   - `hook_timeline.json` 是这 10 句的实际时间轴、停顿和音效时间表，可以当节奏参考。
+6. **实现**（用 Remotion 时）：参考代码在 `references/remotion/`（Remotion 4，1920×1080，30fps；图片素材不在仓库里，换成自己的）。
+
+   | 文件 | 内容 |
+   |---|---|
+   | [hook.tsx.txt](references/remotion/hook.tsx.txt) | 完整的开场场景：`HookAgents`、`HookNotAI`、`HookReveal`、`PersonPost`、`HookRex`、`HookFree`、`HookMac` |
+   | [net.tsx.txt](references/remotion/net.tsx.txt) | 设备、连线、数据包、logo、砸入、抖屏 |
+   | [theme.tsx.txt](references/remotion/theme.tsx.txt)、[kit.tsx.txt](references/remotion/kit.tsx.txt) | `Cuts`、`useSince`、`Bubble`、`Pill` 等 |
+   | [hook_timeline.json](references/remotion/hook_timeline.json) | 这 10 句的实际时间轴、停顿和音效时间表，当节奏参考 |
 7. **自查**：
    - 每个镜头至少截一帧检查，看有没有文字重叠或被字幕挡住、元素被画面边缘裁掉、动画初始状态外露（比如元素提前露出一角）。
    - 再对照下面的清单逐条过一遍。

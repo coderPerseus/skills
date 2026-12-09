@@ -1,5 +1,5 @@
 {
-  "_comment": "各平台发布规则。limit 为硬上限（超出 = error，平台会截断或拒收）；recommend 为建议（不满足 = warn）。来源与核实日期见 SKILL.md「规则来源」。",
+  "_comment": "各平台发布规则。limit 为硬上限（超出 = error，平台会截断或拒收）；recommend 为建议（不满足 = warn）。数值于 2026-12-08 在各平台创作者后台实测核实。",
   "douyin": {
     "name": "抖音",
     "kind": "video",
