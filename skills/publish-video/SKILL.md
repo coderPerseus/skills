@@ -15,10 +15,10 @@ description: 把做好的成片发布到抖音、小红书、B站、YouTube、�
 
 放在成片所在目录，模板见 `examples/publish.json`。
 - 顶层字段对所有平台生效，`platforms.<平台>` 里的字段会覆盖顶层。平台名可选 `douyin`、`xiaohongshu`、`bilibili`、`youtube`、`tencent`（视频号）、`wechat`（公众号）。
-- **`ai_generated` 必须显式写成 true 或 false。** 只要用了克隆音色或 TTS 配音、AI 生成的画面、插画或字幕，就是 `true`。拿不准时按 `true` 处理。
+- **顶层 `ai_generated` 必须显式写成 JSON 布尔值 true 或 false。** 各平台默认继承；只有发布在该平台的内容不同时才覆盖，覆盖值也必须是布尔值。 只要用了克隆音色或 TTS 配音、AI 生成的画面、插画或字幕，就是 `true`。拿不准时按 `true` 处理。
 - 封面：`cover_portrait` 是 3:4，给抖音、小红书、视频号用；`cover_landscape` 是 4:3 或 16:9，给 B站、YouTube 用。zh-explainer-video 产出的三种比例封面可以直接对应上。
 - B站要填 `tid`，或者在页面上核对自动识别的分区。视频号填 `short_title`（6–16 字）。YouTube 可以填 `visibility` 和 `playlist`。
-- 公众号要填 `article`（Markdown 或 HTML），以及 `digest`（120 字以内）、`author`（8 字以内）。正文末尾要写明 AI 生成或辅助的部分。
+- 公众号要填 `article`（Markdown 或 HTML），以及 `digest`（120 字以内）、`author`（8 字以内）。公众号的最终 `ai_generated` 为 true 时，正文末尾要写明 AI 生成或辅助的部分。
 - 各平台文案分开写：小红书标题限 20 字，抖音限 30 字，B站限 80 字，YouTube 限 100 字。
 
 ## 2. 预检，并生成每个平台要填的内容
@@ -35,7 +35,7 @@ python3 <skill 目录>/scripts/publish.py plan publish.json
 
 1. 用 Bash 在后台起本地服务：`python3 -I <skill 目录>/scripts/serve_local.py <视频所在目录>`。成片一般超过 10MB，必须通过它注入上传。
 2. 先调用 `tabs_context_mcp`，然后**每个平台新开一个标签页**，按 `reference/chrome-steps.md` 依次完成：上传 → 填标题、简介、标签 → 选 AI 声明 → 选封面 → 平台的其他必填项。
-3. 每个平台都要**回读核对**：字段值和 PLAN 一致，AI 声明已选上；抖音还要读出「发文助手」的检测结果。
+3. 每个平台都要**回读核对**：包括实际声明状态在内的字段值都与 `PLAN.platforms.<平台>` 一致；声明无法确认就停下来；抖音还要读出「发文助手」的检测结果。
 4. 每个平台截一张图（`save_to_disk: true`）。最后把一张汇总表（平台、标题、AI 声明、上传状态、平台检测结果）和截图发给用户，**然后停下来**。
 5. 遇到登录页，说明 Chrome 里这个平台的登录已过期。告诉用户是哪个平台，请用户在 Chrome 里扫码登录，扫完继续。**不要替用户输入账号密码。**
 

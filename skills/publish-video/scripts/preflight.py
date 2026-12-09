@@ -226,8 +226,6 @@ def run(manifest_path: Path, platforms: list[str] | None) -> Report:
 
     if not isinstance(manifest.get("ai_generated"), bool):
         rep.error("all", "AI 声明", "清单必须显式写 \"ai_generated\": true/false（含 TTS 配音、AI 画面/字幕即为 true）")
-    elif manifest["ai_generated"]:
-        rep.ok("all", "AI 声明", "ai_generated=true，各平台将勾选 AI 生成声明")
 
     targets = platforms or list((manifest.get("platforms") or {}).keys())
     if not targets:
@@ -238,6 +236,11 @@ def run(manifest_path: Path, platforms: list[str] | None) -> Report:
             rep.error(p, "platform", f"未知平台 {p}，可选: {', '.join(k for k in RULES if not k.startswith('_'))}")
             continue
         item = merged(manifest, p)
+        ai = item.get("ai_generated")
+        if not isinstance(ai, bool):
+            rep.error(p, "AI 声明", "平台最终的 ai_generated 必须是 JSON 布尔值 true/false")
+        else:
+            rep.ok(p, "AI 声明", f"ai_generated={json.dumps(ai)}")
         if rule["kind"] == "video":
             check_video(rep, p, rule, resolve(item.get("video"), base), probe_cache)
             check_cover(rep, p, rule, item, base, probe_cache)
@@ -249,7 +252,7 @@ def run(manifest_path: Path, platforms: list[str] | None) -> Report:
                 rep.error(p, "article", f"公众号需要 article（Markdown/HTML 文件），当前: {article}")
             else:
                 body = article.read_text(encoding="utf-8", errors="ignore")
-                if manifest.get("ai_generated") and not re.search(r"AI|人工智能", body[-600:]):
+                if ai is True and not re.search(r"AI|人工智能", body[-600:]):
                     rep.warn(p, "AI 声明", "正文末尾没有写明 AI 生成/辅助说明")
             check_text(rep, p, rule, item, extra_text=body)
     return rep

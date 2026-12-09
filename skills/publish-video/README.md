@@ -44,7 +44,7 @@ skills/publish-video/
 
 - Python 3.10+、`ffprobe`（随 FFmpeg 安装）
 - 支持 Claude in Chrome 的 Agent（Claude Code / Claude 桌面版），各平台已在 Chrome 中登录
-- 可选的无人值守模式需要 [social-auto-upload](https://github.com/dreammis/social-auto-upload)、`uv`，并且要在 sau 的独立浏览器里另外扫码登录
+- 可选的无人值守模式需要 [social-auto-upload](https://github.com/dreammis/social-auto-upload)、`uv`，并且要在 sau 的独立浏览器里另外扫码登录。已装旧版补丁时，重新运行 `scripts/apply_patch.sh` 应用视频号 AI 声明更新，不需要重建账号配置。
 
 ## 安装
 

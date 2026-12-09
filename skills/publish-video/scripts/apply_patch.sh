@@ -5,13 +5,16 @@ set -euo pipefail
 SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SAU_HOME="${1:-${SAU_HOME:-$HOME/code/social-auto-upload}}"
 PATCH="$SKILL_DIR/patches/social-auto-upload.patch"
+DISCLOSURE_PATCH="$SKILL_DIR/patches/ai-disclosure.patch"
 
 if [ ! -d "$SAU_HOME/.git" ]; then
   git clone https://github.com/dreammis/social-auto-upload.git "$SAU_HOME"
 fi
 cd "$SAU_HOME"
 
-if [ -f utils/publish_gate.py ] && git apply --reverse --check "$PATCH" 2>/dev/null; then
+if [ -f utils/publish_gate.py ] && git apply --reverse --check "$DISCLOSURE_PATCH" 2>/dev/null; then
+    echo "补丁及 AI 声明更新已应用，跳过。"
+elif [ -f utils/publish_gate.py ] && git apply --reverse --check "$PATCH" 2>/dev/null; then
   echo "补丁已应用，跳过。"
 else
   if ! git apply --check "$PATCH" 2>/dev/null; then
@@ -22,6 +25,12 @@ else
   fi
   git apply "$PATCH"
   echo "补丁已应用。"
+fi
+
+if ! git apply --reverse --check "$DISCLOSURE_PATCH" 2>/dev/null; then
+    git apply --check "$DISCLOSURE_PATCH"
+    git apply "$DISCLOSURE_PATCH"
+    echo "已应用各平台 AI 声明更新。"
 fi
 
 if [ ! -x .venv/bin/sau ]; then
