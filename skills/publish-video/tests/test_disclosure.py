@@ -43,7 +43,7 @@ class DisclosureTests(unittest.TestCase):
             args += ["--yes"]
         return subprocess.run(args, env=self.env, capture_output=True, text=True)
 
-    def test_mixed_values_in_plan_prepare_and_publish(self):
+    def test_mixed_values_in_plan_and_prepare(self):
         platforms = {"youtube": {"ai_generated": True}, "douyin": {},
                      "bilibili": {"tid": 1}}
         for root in (False, True):
@@ -51,7 +51,7 @@ class DisclosureTests(unittest.TestCase):
                 self.data["ai_generated"] = root
                 platforms["youtube"]["ai_generated"] = not root
                 platforms["douyin"]["ai_generated"] = root
-                for mode in ("plan", "prepare", "publish"):
+                for mode in ("plan", "prepare"):
                     result = self.run_cli(mode, platforms)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     if mode == "plan":
@@ -71,11 +71,17 @@ class DisclosureTests(unittest.TestCase):
     def test_non_boolean_platform_override_stops_before_uploader(self):
         for invalid in ("false", None, 0):
             with self.subTest(invalid=invalid):
-                for mode in ("plan", "prepare", "publish"):
+                for mode in ("plan", "prepare"):
                     result = self.run_cli(mode, {"youtube": {"ai_generated": invalid}})
                     self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertIn("AI 声明", result.stdout)
                     self.assertFalse((self.root / mode / "result.json").exists())
+
+    def test_publish_is_disabled_and_never_calls_uploader(self):
+        result = self.run_cli("publish", {"youtube": {}, "douyin": {}})
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("由用户自己", result.stderr)
+        self.assertFalse((self.root / "publish").exists())
 
     def test_tencent_refuses_stale_patch_then_passes_effective_value(self):
         platforms = {"tencent": {"ai_generated": False, "short_title": "本地测试短标题"}}

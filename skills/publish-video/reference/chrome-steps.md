@@ -22,7 +22,7 @@ input.files = dt.files; input.dispatchEvent(new Event('change', {bubbles: true})
 
 **每一步都要回读核对**：用 JS 读出标题、声明这些字段的实际值，以 `PLAN.platforms.<平台>.ai_generated` 为预期，不看顶层默认值。遇到声明缺失、与预期不符或控件找不到，先停下请用户核对，不继续发布。
 
-**停在发布前**：截图（`save_to_disk: true`），把截图和核对结果发给用户。**用户说「发」之后才点发布按钮。**
+**停在发布前**：截图（`save_to_disk: true`），把截图和核对结果发给用户。**最终的发布 / 发表 / 投稿按钮永远不点，用户说「发」也不点，由用户自己点。** 下文每个平台的「发布」一行只是告诉用户该点哪个按钮、点之前要等什么。
 
 ---
 
@@ -41,7 +41,7 @@ await new Promise(r => setTimeout(r, 300));
   核对：页面文本里应该出现「作者声明：内容由AI生成」。
 - 平台自检：读页面文本中「发文助手」后面那段。有风险提示就报告给用户。如果一直卡在「检测中99%」，60 秒后不再等，记一句「检测未完成」继续。
 - 封面：有两个「选择封面」，分别是竖 3:4 和横 4:3。
-- 发布：`button "发布"`。等页面文本里「上传中」消失后再点。
+- 发布（用户点）：`button "发布"`。提醒用户等页面文本里「上传中」消失后再点。
 
 ## 小红书
 - 地址：`https://creator.xiaohongshu.com/publish/publish?source=official`
@@ -55,7 +55,7 @@ await new Promise(r => setTimeout(r, 800));
 [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.innerText||'').trim() === '笔记含AI合成内容').pop().click();
 ```
   核对：页面文本里出现「笔记含AI合成内容」，同时「添加内容类型声明」这几个字消失。
-- 发布：`button "发布"`（另一个按钮「暂存离开」是存草稿）。
+- 发布（用户点）：`button "发布"`（另一个按钮「暂存离开」是存草稿）。
 
 ## B站
 - 地址：`https://member.bilibili.com/platform/upload/video/frame`
@@ -68,7 +68,7 @@ const expected = AI_GENERATED ? '含AI生成内容' : '内容无需标注';
 ```
   核对：`document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').value` 应等于上面的 `expected`
 - 分区会按内容自动识别（实测识别为「科技数码」），要核对是否正确。标签用 textbox「按回车键Enter创建标签」，输一个按一次回车，共 1–10 个。简介限 2000 字。
-- 投稿：「立即投稿」。**一定要等「上传完成」再点**，否则页面会进入「上传完后自动提交」的状态。
+- 投稿（用户点）：「立即投稿」。提醒用户**一定要等「上传完成」再点**，否则页面会进入「上传完后自动提交」的状态。
 
 ## YouTube
 - 地址：`https://www.youtube.com/upload`，打开后会跳转到 Studio。跳转后要重新执行 JS，第一次执行会被打断。
@@ -92,7 +92,7 @@ if (!radio?.offsetWidth) throw new Error('找不到预期的 AI 声明选项');
 radio.click();
 ```
   核对：受众和预期的 AI 选项都须为 `aria-checked="true"`，相反的选项不能为 `"true"`。
-- 发布：一路点「下一步」（`#next-button`）到公开范围那一页，选公开范围，**等进度显示上传完成**再点 `#done-button`。
+- 公开范围：一路点「下一步」（`#next-button`）到公开范围那一页，选好公开范围后停下。最后的 `#done-button`（发布 / 保存）**由用户点**，提醒用户等进度显示上传完成。
 
 ## 视频号
 - 地址：`https://channels.weixin.qq.com/platform/post/create`
@@ -113,7 +113,18 @@ const no = [...s.querySelectorAll('.name')].filter(e => e.textContent.trim() ===
 (no.find(e => e.offsetWidth > 0) || no[0]).click();
 ```
   核对：`wrap.innerText` 是「不显示位置」，同时检查 AI 标签的选中状态：`leaf('含AI生成内容').some(e => e.classList.contains('select-value'))` 应和该平台布尔值一致。
-- 发表：点「发表」。之后可能弹出「需管理员扫码验证」，这一步**要用户用微信扫码**。另一个按钮「保存草稿」是存草稿。
+- 封面（个人主页卡片 3:4、分享卡片 4:3）：等视频处理完（点「编辑」不再提示「文件上传中」）再操作。
+  - 弹出「使用此素材作为封面？」时点「直接编辑」。
+  - 打开编辑框后注入图片。**必须用 iframe 沙箱里的 File / DataTransfer / Event**，用主页面的对象，页面不会有反应：
+```js
+const w = document.querySelector('iframe[name=content]').contentWindow;
+const input = [...s.querySelectorAll('input[type=file]')].filter(i => /image/.test(i.accept)).pop();
+const buf = await (await fetch('http://127.0.0.1:8765/cover_gpt_3x4.jpg')).arrayBuffer();
+const dt = new w.DataTransfer(); dt.items.add(new w.File([buf], 'cover.jpg', {type: 'image/jpeg'}));
+input.files = dt.files; input.dispatchEvent(new w.Event('change', {bubbles: true}));
+```
+  - 然后点可见的「确认」按钮，会提示「封面已更新」。
+- 发表（用户点）：「发表」。点完可能弹出「需管理员扫码验证」，要用户用微信扫码。另一个按钮「保存草稿」是存草稿。
 
 ## 公众号（图文）
 - 打开编辑器（URL 里需要 token）：先打开 `https://mp.weixin.qq.com/`，再执行：
@@ -127,4 +138,4 @@ location.href = '/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1&type
 - 正文：先**真实点击**正文区域（`.ProseMirror`），按 cmd+a 全选，再执行 `document.execCommand('insertHTML', false, html)`。html 用 Markdown 渲染出来的带内联样式的 HTML，可以用 `sau article render --theme ...` 或 wenyan 生成。合成的 paste 事件不起作用。
   核对：页面文本「正文字数」不为 0；平台值为 `true` 时，正文末尾有 AI 辅助说明。
 - 封面、摘要在「文章设置」里。
-- 发表：点「发表」后，按实际情况选「声明创作来源」，**管理员要用微信扫码**。
+- 发表（用户点）：「发表」。点完要按实际情况选「声明创作来源」，管理员还要用微信扫码，这些都由用户完成。
