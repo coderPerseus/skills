@@ -1,0 +1,82 @@
+{
+  "_comment": "各平台发布规则。limit 为硬上限（超出 = error，平台会截断或拒收）；recommend 为建议（不满足 = warn）。来源与核实日期见 SKILL.md「规则来源」。",
+  "douyin": {
+    "name": "抖音",
+    "kind": "video",
+    "title": {"max": 30},
+    "desc": {"max": 1000},
+    "tags": {"max": 5, "severity": "warn"},
+    "video": {"max_size_gb": 16, "max_minutes": 60, "prefer_aspect": "9:16"},
+    "cover": {"portrait": "3:4", "landscape": "4:3"},
+    "links_allowed": false,
+    "other_platform_mentions": "warn",
+    "ai_declaration": "自主声明 →「内容由AI生成」",
+    "human_steps": ["偶发短信验证码：写入 social-auto-upload/verify_code.txt 或在终端输入"]
+  },
+  "xiaohongshu": {
+    "name": "小红书",
+    "kind": "video",
+    "title": {"max": 20},
+    "desc": {"max": 1000},
+    "tags": {"max": 10},
+    "video": {"max_size_gb": 20, "max_minutes": 240, "prefer_aspect": "9:16"},
+    "cover": {"portrait": "3:4"},
+    "links_allowed": false,
+    "other_platform_mentions": "error",
+    "ai_declaration": "内容类型声明 →「笔记含AI合成内容」",
+    "human_steps": []
+  },
+  "bilibili": {
+    "name": "B站",
+    "kind": "video",
+    "title": {"max": 80},
+    "desc": {"max": 2000},
+    "tags": {"min": 1, "max": 10, "each_max": 20},
+    "requires": ["tid"],
+    "video": {"max_size_gb": 16, "max_minutes": 600, "prefer_aspect": "16:9"},
+    "cover": {"landscape": "16:9"},
+    "links_allowed": true,
+    "other_platform_mentions": "warn",
+    "ai_declaration": "创作声明（必填）→「含AI生成内容」（payload creation_statement.id=1）",
+    "human_steps": []
+  },
+  "youtube": {
+    "name": "YouTube",
+    "kind": "video",
+    "title": {"max": 100},
+    "desc": {"max": 5000},
+    "tags": {"total_chars_max": 500},
+    "forbidden_chars": ["<", ">"],
+    "video": {"max_size_gb": 256, "max_minutes": 720, "prefer_aspect": "16:9"},
+    "cover": {"landscape": "16:9", "max_mb": 2},
+    "links_allowed": true,
+    "other_platform_mentions": "ok",
+    "ai_declaration": "AI 使用情况 →「是」",
+    "human_steps": ["中国大陆需代理：social-auto-upload/conf.py 设置 YT_PROXY"]
+  },
+  "tencent": {
+    "name": "视频号",
+    "kind": "video",
+    "title": {"max": 1000, "_note": "视频号的 title 用作视频描述"},
+    "short_title": {"min": 6, "max": 16},
+    "desc": {"max": 1000},
+    "tags": {"max": 10, "severity": "warn"},
+    "video": {"max_size_gb": 20, "max_minutes": 480, "prefer_aspect": "9:16"},
+    "cover": {"portrait": "3:4", "landscape": "4:3"},
+    "links_allowed": false,
+    "other_platform_mentions": "warn",
+    "ai_declaration": "视频标注 →「含AI生成内容」",
+    "human_steps": ["发表时可能要求管理员微信扫码实名验证", "默认会带当前城市定位，脚本改为「不显示位置」"]
+  },
+  "wechat": {
+    "name": "公众号",
+    "kind": "article",
+    "title": {"max": 64},
+    "digest": {"max": 120},
+    "author": {"max": 8},
+    "links_allowed": true,
+    "other_platform_mentions": "warn",
+    "ai_declaration": "正文末尾写明 AI 生成/辅助部分；发表时「声明创作来源」按实际选择",
+    "human_steps": ["发表最后一步需要管理员微信扫码验证"]
+  }
+}

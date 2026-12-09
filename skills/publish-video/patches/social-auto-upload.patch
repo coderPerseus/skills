@@ -1,0 +1,343 @@
+diff --git a/sau_commands/bilibili.py b/sau_commands/bilibili.py
+index 88aed4d..723af71 100644
+--- a/sau_commands/bilibili.py
++++ b/sau_commands/bilibili.py
+@@ -103,6 +103,20 @@ async def upload_bilibili_video(request: BilibiliVideoUploadRequest) -> Path:
+     if isinstance(request.publish_date, datetime):
+         arguments.extend(["--dtime", str(int(request.publish_date.timestamp()))])
+ 
++    # 创作声明（B 站必填）：读 /x/vupre/web/archive/pre 的 neutral_mark.mark_list，
++    # id=1「含AI生成内容」、-1「内容无需标注」。随投稿 payload 的 creation_statement.id 提交。
++    import json as _json
++    import os as _os
++    from utils.publish_gate import ai_content, stop_dir
++    statement_id = int(_os.environ.get("SAU_BILI_STATEMENT_ID", "1" if ai_content() else "-1"))
++    arguments.extend(["--extra-fields", _json.dumps({"creation_statement": {"id": statement_id}})])
++
++    if stop_dir():
++        print("[SAU_STOP_BEFORE_PUBLISH] bilibili: 走 biliup 投稿接口，没有网页表单可停；"
++              "以下为将要执行的命令（未执行）：", flush=True)
++        print("biliup " + " ".join(_json.dumps(a, ensure_ascii=False) if " " in a else a for a in arguments), flush=True)
++        return account_file
++
+     result = run_biliup_command(arguments)
+     if result.returncode != 0:
+         raise RuntimeError((result.stderr or result.stdout or "").strip() or "Bilibili upload failed")
+diff --git a/uploader/douyin_uploader/main.py b/uploader/douyin_uploader/main.py
+index f6ac2be..b38507e 100644
+--- a/uploader/douyin_uploader/main.py
++++ b/uploader/douyin_uploader/main.py
+@@ -20,6 +20,7 @@ from utils.login_qrcode import print_terminal_qrcode
+ from utils.login_qrcode import remove_qrcode_file
+ from utils.login_qrcode import save_data_url_image
+ from utils.log import douyin_logger
++from utils.publish_gate import stop_before_publish, ai_content, declaration_failed
+ 
+ DOUYIN_PUBLISH_STRATEGY_IMMEDIATE = "immediate"
+ DOUYIN_PUBLISH_STRATEGY_SCHEDULED = "scheduled"
+@@ -1067,6 +1068,12 @@ class DouYinVideo(DouYinBaseUploader):
+         if self.publish_strategy == DOUYIN_PUBLISH_STRATEGY_SCHEDULED and self.publish_date != 0:
+             await self.set_schedule_time_douyin(page, self.publish_date)
+ 
++        if await stop_before_publish(page, "douyin"):
++            await context.storage_state(path=self.account_file)
++            await context.close()
++            await browser.close()
++            return
++
+         sms_prompt_logged = False
+         while True:
+             try:
+@@ -1212,6 +1219,9 @@ class DouYinNote(DouYinBaseUploader):
+         if self.publish_strategy == DOUYIN_PUBLISH_STRATEGY_SCHEDULED and self.publish_date != 0:
+             await self.set_schedule_time_douyin(page, self.publish_date)
+ 
++        if await stop_before_publish(page, "douyin-note"):
++            return
++
+         while True:
+             try:
+                 publish_button = page.get_by_role("button", name="发布", exact=True)
+diff --git a/uploader/tencent_uploader/main.py b/uploader/tencent_uploader/main.py
+index de1fc96..9a4b543 100644
+--- a/uploader/tencent_uploader/main.py
++++ b/uploader/tencent_uploader/main.py
+@@ -18,6 +18,7 @@ from conf import BASE_DIR, DEBUG_MODE, LOCAL_CHROME_HEADLESS, LOCAL_CHROME_PATH
+ from uploader.base_video import BaseVideoUploader
+ from utils.base_social_media import set_init_script
+ from utils.log import tencent_logger
++from utils.publish_gate import stop_before_publish, ai_content, declaration_failed
+ 
+ TENCENT_LOGIN_URL = "https://channels.weixin.qq.com"
+ TENCENT_HOME_URL = "https://channels.weixin.qq.com/platform"
+@@ -795,6 +796,7 @@ class TencentBaseUploader(BaseVideoUploader):
+         try:
+             entry = page.get_by_text("选择视频标注", exact=True).first
+             if not await entry.count():
++                declaration_failed("tencent", "页面未发现「视频标注」入口")
+                 tencent_logger.info(_msg("🧾", "当前页面未发现「视频标注」入口，跳过标注继续发布"))
+                 return
+             await entry.click()
+@@ -805,8 +807,25 @@ class TencentBaseUploader(BaseVideoUploader):
+             await page.wait_for_timeout(500)
+             tencent_logger.success(_msg("🏷️", f"视频标注已选择：{label_text}"))
+         except Exception as exc:
++            declaration_failed("tencent", f"视频标注「{label_text}」: {exc}")
+             tencent_logger.warning(_msg("😵", f"设置视频标注「{label_text}」失败，跳过继续发布：{exc}"))
+ 
++    async def hide_location(self, page: Page) -> None:
++        """视频号默认带上当前城市定位；改成「不显示位置」，失败只记 warning。"""
++        try:
++            trigger = page.locator(".position-display-wrap, .post-position-wrap, .location-wrap").first
++            if not await trigger.count():
++                trigger = page.get_by_text("位置", exact=True).locator("xpath=..").first
++            await trigger.click(timeout=5000)
++            await page.wait_for_timeout(800)
++            option = page.get_by_text("不显示位置", exact=True).first
++            await option.wait_for(state="visible", timeout=5000)
++            await option.click()
++            await page.wait_for_timeout(500)
++            tencent_logger.success(_msg("📍", "位置已设为「不显示位置」"))
++        except Exception as exc:
++            tencent_logger.warning(_msg("📍", f"未能设置「不显示位置」，请人工确认定位：{exc}"))
++
+     async def wait_for_upload_complete(
+         self, page: Page, timeout_seconds: int = 3600, max_retries: int = 3
+     ) -> None:
+@@ -1128,6 +1147,10 @@ class TencentVideo(TencentBaseUploader):
+                 await self.set_schedule_time_tencent(page, self.publish_date)
+ 
+             await self.set_short_title(page, self.title, self.short_title)
++            await self.hide_location(page)
++            if await stop_before_publish(page, "tencent"):
++                await context.storage_state(path=self.account_file)
++                return
+             await self.submit_publish(page)
+ 
+             await context.storage_state(path=self.account_file)
+diff --git a/uploader/xiaohongshu_uploader/main.py b/uploader/xiaohongshu_uploader/main.py
+index 7ca7163..86384cd 100644
+--- a/uploader/xiaohongshu_uploader/main.py
++++ b/uploader/xiaohongshu_uploader/main.py
+@@ -20,6 +20,7 @@ from utils.login_qrcode import print_terminal_qrcode
+ from utils.login_qrcode import remove_qrcode_file
+ from utils.login_qrcode import save_data_url_image
+ from utils.log import xiaohongshu_logger
++from utils.publish_gate import stop_before_publish, ai_content, declaration_failed
+ 
+ XHS_DEFAULT_CREATOR_BASE_URL = "https://creator.xiaohongshu.com"
+ XHS_CREATOR_BASE_URL_ENV = "SAU_XHS_CREATOR_BASE_URL"
+@@ -466,6 +467,40 @@ class XiaoHongShuBaseUploader(BaseVideoUploader):
+         await self.fill_desc(page)
+         await self.fill_tags(page)
+ 
++    async def apply_content_declaration(self, page: Page) -> None:
++        if getattr(self, "repost_source", ""):
++            await self.check_original_declaration(page)
++        elif ai_content():
++            await self.set_ai_declaration(page)
++
++    async def set_ai_declaration(self, page: Page, label: str = "笔记含AI合成内容") -> None:
++        """内容类型声明 → 「笔记含AI合成内容」。"""
++        try:
++            trigger = page.get_by_text("添加内容类型声明", exact=False).first
++            try:
++                await trigger.scroll_into_view_if_needed(timeout=5000)
++            except Exception:
++                pass
++            await trigger.click(force=True)
++            await page.wait_for_timeout(1200)
++            option = page.get_by_text(label, exact=True).last
++            if await option.count():
++                await option.click(force=True)
++            elif not await _js_click_by_text(page, label):
++                raise RuntimeError(f"未找到选项「{label}」")
++            await page.wait_for_timeout(800)
++            # 校验：声明入口应显示为所选文案
++            if not await page.get_by_text(label, exact=True).count():
++                raise RuntimeError("选择后页面未显示该声明")
++            xiaohongshu_logger.success(_msg("🧾", f"内容类型声明已选择「{label}」"))
++        except Exception as exc:
++            declaration_failed("xiaohongshu", str(exc))
++            xiaohongshu_logger.warning(_msg("⚠️", f"设置 AI 声明失败，跳过继续: {exc}"))
++            try:
++                await page.keyboard.press("Escape")
++            except Exception:
++                pass
++
+     async def check_original_declaration(self, page: Page) -> None:
+         """设置「来源转载」声明，填写转载来源。
+ 
+@@ -675,11 +710,14 @@ class XiaoHongShuVideo(XiaoHongShuBaseUploader):
+ 
+         # await self.set_location(page, "青岛市")
+ 
+-        await self.check_original_declaration(page)
++        await self.apply_content_declaration(page)
+ 
+         if self.publish_strategy == XIAOHONGSHU_PUBLISH_STRATEGY_SCHEDULED and self.publish_date != 0:
+             await self.set_schedule_time_xiaohongshu(page, self.publish_date)
+ 
++        if await stop_before_publish(page, "xiaohongshu"):
++            return
++
+         while True:
+             try:
+                 if self.publish_strategy == XIAOHONGSHU_PUBLISH_STRATEGY_SCHEDULED:
+@@ -785,6 +823,9 @@ class XiaoHongShuNote(XiaoHongShuBaseUploader):
+         xiaohongshu_logger.info(_msg("📤", "小人正在上传图片"))
+         await upload_input.set_input_files(self.image_paths)
+ 
++        if await stop_before_publish(page, "xiaohongshu-note"):
++            return
++
+         while True:
+             try:
+                 title_container = page.locator('input[placeholder*="填写标题"]').first
+@@ -798,7 +839,7 @@ class XiaoHongShuNote(XiaoHongShuBaseUploader):
+         xiaohongshu_logger.info(_msg("✍️", "小人开始填标题、描述和话题"))
+         await self.fill_meta(page)
+ 
+-        await self.check_original_declaration(page)
++        await self.apply_content_declaration(page)
+ 
+         if self.publish_strategy == XIAOHONGSHU_PUBLISH_STRATEGY_SCHEDULED and self.publish_date != 0:
+             await self.set_schedule_time_xiaohongshu(page, self.publish_date)
+diff --git a/uploader/youtube_uploader/main.py b/uploader/youtube_uploader/main.py
+index 4a1b0e1..4d0db1c 100644
+--- a/uploader/youtube_uploader/main.py
++++ b/uploader/youtube_uploader/main.py
+@@ -20,6 +20,7 @@ from conf import DEBUG_MODE
+ from uploader.base_video import BaseVideoUploader
+ from utils.base_social_media import set_init_script
+ from utils.log import youtube_logger
++from utils.publish_gate import stop_before_publish, ai_content, declaration_failed
+ 
+ try:
+     # 国内直连 youtube.com 会超时，且 patchright 启的 chromium 不吃系统代理。
+@@ -286,6 +287,9 @@ class YouTubeVideo(BaseVideoUploader):
+             except Exception as exc:
+                 youtube_logger.warning(_msg("⚠️", f"标签填写跳过（不影响发布）: {exc}"))
+ 
++        # 8.5) AI 使用情况（“显示更多”里，YouTube 政策要求如实告知）
++        await self.set_ai_disclosure(page)
++
+         # 9) 连点 Next 到“可见性”步骤
+         for _ in range(5):
+             vis = page.locator("tp-yt-paper-radio-button[name='PUBLIC']")
+@@ -304,6 +308,11 @@ class YouTubeVideo(BaseVideoUploader):
+         youtube_logger.info(_msg("📤", "等待上传完成（传完才发布）…"))
+         await _wait_upload_complete(page)
+ 
++        if await stop_before_publish(page, "youtube"):
++            await context.storage_state(path=self.account_file)
++            await browser.close()
++            return
++
+         # 11) 发布
+         await page.wait_for_timeout(1200)
+         if not await _click_if_present(page, "#done-button", 15000):
+@@ -328,6 +337,25 @@ class YouTubeVideo(BaseVideoUploader):
+         await page.wait_for_timeout(2000)
+         await browser.close()
+ 
++    async def set_ai_disclosure(self, page: Page) -> None:
++        """「AI 使用情况」→ 是 / 否（YouTube 政策要求如实告知）。是否含 AI 由 SAU_AI_CONTENT 决定。"""
++        name = "VIDEO_HAS_ALTERED_CONTENT_YES" if ai_content() else "VIDEO_HAS_ALTERED_CONTENT_NO"
++        try:
++            radio = page.locator(f"tp-yt-paper-radio-button[name='{name}']").first
++            if not (await radio.count() and await radio.is_visible()):
++                # 该区域在「显示更多」里；只在没展开时点一次，避免把已展开的收起来
++                await _click_if_present(page, "ytcp-uploads-dialog #toggle-button", 6000)
++                await page.wait_for_timeout(800)
++            await radio.scroll_into_view_if_needed(timeout=8000)
++            await radio.click(timeout=5000)
++            await page.wait_for_timeout(400)
++            if await radio.get_attribute("aria-checked") != "true":
++                raise RuntimeError("点选后状态未变为已选")
++            youtube_logger.success(_msg("🤖", f"AI 使用情况已选择：{'是' if ai_content() else '否'}"))
++        except Exception as exc:
++            declaration_failed("youtube", str(exc))
++            youtube_logger.warning(_msg("⚠️", f"AI 使用情况设置失败: {exc}"))
++
+     async def main(self):
+         async with async_playwright() as playwright:
+             await self.upload(playwright)
+diff --git a/utils/publish_gate.py b/utils/publish_gate.py
+new file mode 100644
+index 0000000..de4fd30
+--- /dev/null
++++ b/utils/publish_gate.py
+@@ -0,0 +1,72 @@
++"""发布闸门：给各平台 uploader 共用的「只填不发」与合规声明开关。
++
++环境变量（都由 publish-video skill 设置，直接用 sau 时默认全部关闭/保持原行为）：
++
++- SAU_STOP_BEFORE_PUBLISH=<目录>  填完表单后截图到 <目录>/<平台>.png，不点发布，正常退出。
++- SAU_HOLD_FOR_HUMAN=1           与上一项同用：截图后不关浏览器，等人在窗口里自己点发布或关窗
++                                 （需要 --headed），最长等 SAU_HOLD_TIMEOUT 秒（默认 1800）。
++- SAU_AI_CONTENT=1|0             内容是否含 AI 生成/合成（TTS、AI 画面等）。1 = 各平台勾选 AI 声明。
++- SAU_STRICT_DECLARATION=1       AI 声明设置失败时抛错、拒绝发布（fail closed）。
++"""
++from __future__ import annotations
++
++import asyncio
++import os
++from pathlib import Path
++
++
++def _flag(name: str, default: str = "0") -> bool:
++    return os.environ.get(name, default).strip().lower() in {"1", "true", "yes", "on"}
++
++
++def stop_dir() -> str:
++    return os.environ.get("SAU_STOP_BEFORE_PUBLISH", "").strip()
++
++
++def ai_content() -> bool:
++    return _flag("SAU_AI_CONTENT", "0")
++
++
++def strict_declaration() -> bool:
++    return _flag("SAU_STRICT_DECLARATION", "0")
++
++
++class DeclarationError(RuntimeError):
++    """AI 声明没有设置成功，且开启了 strict 模式。"""
++
++
++def declaration_failed(platform: str, detail: str) -> None:
++    """声明失败时调用：strict 模式抛错，否则只返回让调用方记 warning。"""
++    if strict_declaration():
++        raise DeclarationError(f"[{platform}] AI 声明设置失败，已拒绝发布：{detail}")
++
++
++async def stop_before_publish(page, platform: str) -> bool:
++    """若开启「只填不发」，截图并（可选）等人工处理，返回 True 表示调用方应跳过点击发布。"""
++    target = stop_dir()
++    if not target:
++        return False
++    out_dir = Path(target).expanduser()
++    out_dir.mkdir(parents=True, exist_ok=True)
++    shot = out_dir / f"{platform}.png"
++    try:
++        await page.screenshot(path=str(shot), full_page=True)
++    except Exception:
++        await page.screenshot(path=str(shot))
++    print(f"[SAU_STOP_BEFORE_PUBLISH] {platform}: 已填写完毕，未点击发布。截图: {shot}", flush=True)
++
++    if _flag("SAU_HOLD_FOR_HUMAN"):
++        timeout = int(os.environ.get("SAU_HOLD_TIMEOUT", "1800"))
++        print(
++            f"[SAU_HOLD_FOR_HUMAN] {platform}: 浏览器保持打开，请在窗口里检查后自行点发布，完成后关闭该标签页"
++            f"（最长等待 {timeout} 秒）。",
++            flush=True,
++        )
++        closed = asyncio.get_running_loop().create_future()
++        page.on("close", lambda *_: closed.done() or closed.set_result(True))
++        try:
++            await asyncio.wait_for(closed, timeout=timeout)
++            print(f"[SAU_HOLD_FOR_HUMAN] {platform}: 标签页已关闭。", flush=True)
++        except asyncio.TimeoutError:
++            print(f"[SAU_HOLD_FOR_HUMAN] {platform}: 等待超时，未确认是否已发布。", flush=True)
++    return True
