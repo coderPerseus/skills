@@ -1,0 +1,82 @@
+[
+ {
+  "scene": "intro",
+  "sub": "intro 0",
+  "tts": "x",
+  "id": "",
+  "start": 0.0,
+  "end": 2.6
+ },
+ {
+  "scene": "intro",
+  "sub": "intro 1",
+  "tts": "x",
+  "id": "",
+  "start": 3.0,
+  "end": 5.6
+ },
+ {
+  "scene": "intro",
+  "sub": "intro 2",
+  "tts": "x",
+  "id": "",
+  "start": 6.0,
+  "end": 8.6
+ },
+ {
+  "scene": "intro",
+  "sub": "intro 3",
+  "tts": "x",
+  "id": "",
+  "start": 9.0,
+  "end": 11.6
+ },
+ {
+  "scene": "points",
+  "sub": "points 0",
+  "tts": "x",
+  "id": "",
+  "start": 12.5,
+  "end": 15.1
+ },
+ {
+  "scene": "points",
+  "sub": "points 1",
+  "tts": "x",
+  "id": "",
+  "start": 15.5,
+  "end": 18.1
+ },
+ {
+  "scene": "points",
+  "sub": "points 2",
+  "tts": "x",
+  "id": "",
+  "start": 18.5,
+  "end": 21.1
+ },
+ {
+  "scene": "points",
+  "sub": "points 3",
+  "tts": "x",
+  "id": "",
+  "start": 21.5,
+  "end": 24.1
+ },
+ {
+  "scene": "outro",
+  "sub": "outro 0",
+  "tts": "x",
+  "id": "",
+  "start": 25.0,
+  "end": 27.6
+ },
+ {
+  "scene": "outro",
+  "sub": "outro 1",
+  "tts": "x",
+  "id": "",
+  "start": 28.0,
+  "end": 30.6
+ }
+]

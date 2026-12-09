@@ -1,0 +1,87 @@
+[
+{"scene": "hook", "title": "开场：你是不是也这样", "lines": [
+  ["你是不是同时在用 Claude Code、Codex、Pi", "你是不是同时在用 Claude Code、Codex、Pi"],
+  ["好几个 Agent、好几台电脑一起干活？", "好几个 Agent、好几台电脑，一起干活？"],
+  ["还想把它们串成自己的工作流", null],
+  ["出门在外，拿起手机就能接着管？", null],
+  ["如果你也需要这些，你缺的不是又一个 AI", null],
+  ["而是一张把所有设备连起来的网：Tailscale", "而是一张，把所有设备连起来的网：Tailscale"],
+  ["Ruby on Rails 之父 DHH，把它做进了自己的 Linux 系统", "Ruby on Rails 之父 D H H，把它做进了自己的 Linux 系统"],
+  ["Ghostty 作者刚发布的新终端 Rex，也把它直接内置了", null],
+  ["个人用免费，设备数量不限", null],
+  ["这期我用一台 Mac 和一部 iPhone，从零连给你看", null]
+]},
+{"scene": "what", "title": "Tailscale 是什么", "lines": [
+  ["先说清楚，它到底是什么？", null],
+  ["你可以把它想成：把你所有设备，拉进同一个 Wi-Fi", "你可以把它想成：把你所有设备，拉进同一个 Wi-Fi"],
+  ["不管它们在家里、公司，还是在云上", null],
+  ["每台设备都有一个固定地址和名字", null],
+  ["设备之间点对点直连，全程加密", null],
+  ["不用开端口，也不用折腾路由器", null],
+  ["而且这张网只属于你，外人看不见", null]
+]},
+{"scene": "bigname", "title": "大佬们拿它干什么", "lines": [
+  ["那真正的高手，拿它干什么？", null],
+  ["DHH 今年 7 月发帖：他的 Linux 系统 Omarchy，要内置 Tailscale 控制面板", "D H H 今年七月发帖：他的 Linux 系统 Omarchy，要内置 Tailscale 控制面板"],
+  ["11 月，他又晒了一张图", "十一月，他又晒了一张图"],
+  ["两台 Spark 跑着本地大模型，他在 MacBook 上，通过 Tailscale 远程用", "两台 Spark 跑着本地大模型，他在 MacBook 上，通过 Tailscale 远程用"],
+  ["配文就一句：We have frontier at home", "配文就一句：We have frontier at home"],
+  ["大意是：前沿模型，我家里就有", null],
+  ["Django 的联合作者 Simon Willison 也说过", "Django 的联合作者 Simon Willison 也说过"],
+  ["只用一部手机，几分钟就把 iPhone、Linux 服务器和 Mac 连成了网，完全免费", null],
+  ["还有 Ghostty 作者的新终端 Rex", null],
+  ["手机扫个码，就能接管电脑上正在跑的终端和 Claude Code", null],
+  ["背后用的，也是 Tailscale", null]
+]},
+{"scene": "setup", "title": "实测：Mac + iPhone 从零连起来", "lines": [
+  ["那普通人上手难不难？我实测了一遍", null],
+  ["Mac 上装好 App，打开会先要两个权限", null],
+  ["一个系统扩展，一个 🪜 配置", "一个系统扩展，一个网络配置"],
+  ["然后用账号登录，我用的是 Apple 账号", null],
+  ["登录完，显示已连接", null],
+  ["手机上也装好 Tailscale，用同一个账号登录", null],
+  ["打开设备列表：Mac、iPhone，还有 Rex，全在一张网里", null],
+  ["我从 Mac 上 ping 了一下手机", "我从 Mac 上，平了一下手机"],
+  ["走的是家里局域网直连，没有经过中转服务器", null]
+]},
+{"scene": "uses", "title": "给 AI 用的三个玩法", "lines": [
+  ["连上之后，能干嘛？", null],
+  ["第一，手机遥控电脑上的 Agent", "第一，手机遥控电脑上的 Agent"],
+  ["我用 Rex 扫码配对，手机上直接看到电脑里的终端", null],
+  ["Claude Code 跑到哪了，手机上就能看、就能回", null],
+  ["第二，一台机器干活，所有设备都能用", null],
+  ["我在 Mac 上开了一个网页，一行 tailscale serve", "我在 Mac 上开了一个网页，一行 tailscale serve"],
+  ["手机马上就能打开，而且只有我自己的设备能看到", null],
+  ["换成本地大模型，就是 DHH 的玩法", "换成本地大模型，就是 D H H 的玩法"],
+  ["第三，设备之间直接传文件", null],
+  ["我在 Mac 上发了一张图，手机马上就收到了", null]
+]},
+{"scene": "pitfalls", "title": "我踩过的 5 个坑", "lines": [
+  ["当然，我也踩了不少坑，帮你省点时间", null],
+  ["第一，所有设备必须是同一个账号", null],
+  ["换个账号登录，就是两张网，互相看不见", null],
+  ["我一开始就是这么连不上的", null],
+  ["第二，邀请别的账号进来，管理员要在后台点批准", null],
+  ["第三，iPhone 同一时间只能开一个 🪜", "第三，iPhone 上，同一时间只能开一个这类连接"],
+  ["开着别的网络工具，会把 Tailscale 挤掉", null],
+  ["第四，如果你电脑上还开着别的网络工具", null],
+  ["Tailscale 可能会接管系统 DNS，导致有些网站打不开", "Tailscale 可能会接管系统 DNS，导致有些网站打不开"],
+  ["在设置里关掉 Use Tailscale DNS 就好", "在设置里，关掉 Use Tailscale DNS 就好"],
+  ["第五，国内网络第一次登录 tailscale.com，可能会卡住", "第五，国内网络第一次登录 tailscale 点 com，可能会卡住"],
+  ["需要一个能正常访问它的网络环境", null]
+]},
+{"scene": "limits", "title": "局限", "lines": [
+  ["它有什么不足？", null],
+  ["免费版只限个人、非商业使用，最多 6 个用户", "免费版只限个人、非商业使用，最多六个用户"],
+  ["团队用要付费，每人每月 8 美元起", "团队用要付费，每人每月八美元起"],
+  ["另外，设备之间能不能直连，最终还是看两边的网络", null]
+]},
+{"scene": "outro", "title": "总结", "lines": [
+  ["所以，回到开头那个问题", null],
+  ["几个 Agent、几台电脑、一部手机", null],
+  ["Tailscale 做的事情很简单：把它们放进同一张网", null],
+  ["剩下的工作流，就交给你自己串了", null],
+  ["你会拿它连什么？评论区聊聊", null],
+  ["感谢观看，觉得有用就点个关注，我们下期再见", null]
+]}
+]

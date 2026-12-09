@@ -1,3 +1,7 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# zh-explainer-video: personal background music stays local
+skills/zh-explainer-video/assets/music/*.wav
+node_modules/

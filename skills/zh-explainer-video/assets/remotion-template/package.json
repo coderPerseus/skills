@@ -1,0 +1,22 @@
+{
+  "name": "explainer-video",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Main out/video_noaudio.mp4 --muted --crf=18"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.540",
+    "@remotion/gif": "4.0.540",
+    "@remotion/google-fonts": "4.0.540",
+    "@remotion/three": "4.0.540",
+    "@react-three/fiber": "8.17.10",
+    "three": "0.169.0",
+    "@types/three": "0.169.0",
+    "@types/react": "^18.3.31",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.540",
+    "typescript": "^5.9.3"
+  }
+}

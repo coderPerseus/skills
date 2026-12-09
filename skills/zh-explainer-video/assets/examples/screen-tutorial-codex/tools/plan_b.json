@@ -1,0 +1,3 @@
+[["sleep",1],["ifkey","Hooks need review",6,"\\x1b"],["sleep",3],["wait","Worked for",90],["sleep",5],
+ ["send","/model",0.12],["sleep",1.5],["key","\\r"],["sleep",5],["key","\\x1b"],["sleep",1.5],
+ ["send","/permissions",0.1],["sleep",1.5],["key","\\r"],["sleep",5],["key","\\x1b"],["sleep",2],["key","\\x03"],["sleep",0.5],["key","\\x03"],["sleep",3]]
