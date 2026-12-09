@@ -1,6 +1,6 @@
 """音效轨 + 混音：人声 + 背景音乐（人声侧链压缩自动闪避）+ 音效 → loudnorm -14 LUFS。
 
-用法: python mix.py <project_root> [--sfx sfx_plan.json] [--music-vol 0.22]
+用法: python mix.py <project_root> [--sfx sfx_plan.json] [--music-vol 0.12]
 sfx_plan.json（可选，放在 <root>/audio/）：
   {"cuts": {"scene": [行号, ...]}, "ding": [["scene", 行号], ...]}
   cuts = 画面切换的行（放 click；问句行放 pop），ding = 揭晓结果的行。

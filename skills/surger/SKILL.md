@@ -1,31 +1,26 @@
 ---
 name: surger
-description: Diagnose and operate Surge for Mac through terminal-first workflows. Use when the user asks about Surge, surge-cli, proxy/VPN/TUN/enhanced mode, system proxy, DNS timeout, "no internet", "network not working", proxy nodes, policy groups, profile validation, modifying Surge profiles, reloading Surge, or helping a non-technical Mac user fix Surge-related network problems safely.
+description: Diagnoses and operates Surge for Mac through terminal-first workflows. Use when the user asks about Surge, surge-cli, proxy/VPN/TUN/enhanced mode, system proxy, DNS timeout, "no internet", "network not working", proxy nodes, policy groups, profile validation, modifying Surge profiles, reloading Surge, or helping a non-technical Mac user fix Surge-related network problems safely.
 ---
 
 # Surger
 
 Operate Surge for Mac as a terminal-first network assistant. Prefer `surge-cli` and macOS network commands before GUI actions, explain findings in plain language, and avoid exposing proxy secrets.
 
-This skill combines a user-safe workflow with Surge's bundled official CLI reference. For advanced command semantics, full `dump`/`test` command lists, `set` key-path behavior, streaming command behavior, platform limits, and environment field definitions, read [references/command-reference.md](references/command-reference.md). The bundled official skill is mirrored at [references/official-skill.md](references/official-skill.md).
+Paths below are relative to this skill's directory.
 
-Authoritative sources:
+| Reference | Read it for |
+|---|---|
+| [references/command-reference.md](references/command-reference.md) | Full `dump`/`test` lists, `set` key paths, streaming output, platform limits, environment fields |
+| [references/official-skill.md](references/official-skill.md) | Surge's own bundled skill, mirrored as-is |
 
-- Surge manual CLI page: `https://manual.nssurge.com/others/cli.html`
-- Official app-bundled skill: `/Applications/Surge.app/Contents/Resources/Skills/surge/`
-- Local mirrored reference: [references/command-reference.md](references/command-reference.md)
-
-After a Surge app update, refresh the mirrored official reference:
-
-```bash
-bash scripts/sync_official_surge_skill.sh
-```
+Both are copies of the skill bundled in `/Applications/Surge.app/Contents/Resources/Skills/surge/` (manual: `https://manual.nssurge.com/others/cli.html`). After a Surge update, refresh them with `bash scripts/sync_official_surge_skill.sh`.
 
 ## Safety Rules
 
 - Start read-only unless the user explicitly asks to change something.
 - Before any change that can affect networking, state the exact command or file edit and ask for confirmation unless the user already gave explicit permission for that exact action.
-- Treat these as network-changing actions: `surge-cli reload`, `surge-cli stop`, `surge-cli set`, `surge-cli flush dns`, `surge-cli switch-profile`, editing profiles, enabling TUN/enhanced mode, changing system proxy/VPN settings, updating external resources.
+- Treat these as network-changing actions: `surge-cli reload`, `surge-cli stop`, `surge-cli set`, `surge-cli flush dns`, `surge-cli switch-profile`, `surge-cli test-group`, `surge-cli external-resource update`, editing profiles, enabling TUN/enhanced mode, changing system proxy/VPN settings.
 - Before editing a profile, copy it to a timestamped `.bak` file in the same directory.
 - After editing a profile, run `surge-cli --check <profile>` before reloading.
 - Do not paste full profiles, full `dump profile`, subscription URLs, proxy passwords, tokens, usernames, or private endpoints into the final answer. Redact or summarize.
@@ -133,36 +128,16 @@ Prefer summaries such as "profile validates", "policy group X selects node Y", "
 
 Read [references/command-reference.md](references/command-reference.md) before using less common commands such as `watch`, `show-policy`, `test-policy-udp`, `test-policy-bandwidth`, `add-temp-rule`, `update-profile`, `proxy-runtime-status`, or `retrieve-data`.
 
-Before mutating runtime settings, collect a minimal baseline:
-
-```bash
-surge-cli --raw environment
-surge-cli --raw dump policy
-```
-
-Use `surge-cli --raw dump profile` only if the task needs profile-level facts; redact secrets before showing output.
-
 ## Fix Workflow
 
 Follow this order:
 
 1. Prove the failing layer with command output.
 2. Explain the likely cause in one plain sentence.
-3. Propose the smallest change.
-4. Ask for confirmation if it changes networking or config.
+3. Record a baseline: `surge-cli --raw environment` and `surge-cli --raw dump policy`.
+4. Propose the smallest change and get confirmation (see Safety Rules; `surge-cli test-group` also counts, since it re-selects nodes).
 5. Apply the change.
 6. Validate with `surge-cli --check`, `surge-cli diagnostics`, or a targeted `curl`.
-
-Low-risk read-only checks do not need confirmation. These changes do:
-
-```bash
-surge-cli flush dns
-surge-cli reload
-surge-cli test-group <group-name>
-surge-cli switch-profile <profile-name>
-surge-cli set <key-path> <value>
-surge-cli external-resource update all
-```
 
 Important runtime environment keys:
 
@@ -171,9 +146,7 @@ Important runtime environment keys:
 - `ProxyGroupSelection.<group>`: selected policy for a select group.
 - `AutoPolicyGroupOverride.<group>`: temporary override for an auto group; use `<nil>` to clear.
 
-Use `surge-cli --raw set key=value` for environment mutations, then immediately verify with `surge-cli --raw environment`.
-
-For `set`, prefer scalar deltas and batch related updates in one command. Use `<nil>` to clear supported override values:
+Use `surge-cli --raw set key=value` for environment mutations, then verify with `surge-cli --raw environment`. Prefer scalar deltas, batch related updates in one command, and use `<nil>` to clear supported overrides:
 
 ```bash
 surge-cli --raw set ProxyMode=1 AllProxyModePolicyNameKey=ProxyA

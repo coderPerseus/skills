@@ -1,7 +1,8 @@
 """逐句豆包配音 → 去首尾静音 → 拼接 voice.wav + timeline.json。
 
-用法: python tts.py <project_root> [--rate 15] [--style "语气指令"]
+用法: python tts.py <project_root> [--rate 0] [--style "语气指令"]
 读取 <root>/script/script.json：[{"scene": "...", "lines": [[字幕, TTS文本或null], ...]}, ...]
+scene 里可以写 "rate" / "style" 覆盖全局值，比如开场 {"scene": "hook", "rate": 20, "style": "语速快、干脆"}。
 输出 <root>/audio/lines/*.mp3|wav, <root>/audio/voice.wav, <root>/audio/timeline.json
 凭据从环境变量 VOLC_TTS_ACCESS_TOKEN / VOLC_TTS_APP_ID / VOLC_TTS_RESOURCE_ID / VOLC_TTS_VOICE 读取。
 已生成且文本/语速/语气没变的句子会跳过，只改一句时只重新合成那一句。
@@ -13,29 +14,31 @@ from tts_doubao import synth
 
 ap = argparse.ArgumentParser()
 ap.add_argument('root')
-ap.add_argument('--rate', type=int, default=15, help='speech_rate, -50..100；+15 偏轻快')
+ap.add_argument('--rate', type=int, default=0, help='speech_rate, -50..100；用户偏好 0，+15 已嫌快')
 ap.add_argument('--style', default='你是一个很会讲故事的科技UP主，语气轻快、有感染力，像在和朋友聊天；提问时带着好奇和悬念，讲到结果时干脆有力')
 ap.add_argument('--gap-line', type=float, default=0.2)
 ap.add_argument('--gap-scene', type=float, default=0.6)
 ap.add_argument('--gap-question', type=float, default=0.45, help='问句后额外停顿，给观众思考')
 a = ap.parse_args()
 ROOT = os.path.abspath(a.root)
-EXTRA = {'additions': json.dumps({'context_texts': [a.style]}, ensure_ascii=False)} if a.style else None
+def extra(style):
+    return {'additions': json.dumps({'context_texts': [style]}, ensure_ascii=False)} if style else None
 out = f'{ROOT}/audio/lines'; os.makedirs(out, exist_ok=True)
 script = json.load(open(f'{ROOT}/script/script.json'))
 items = []
 for si, s in enumerate(script):
     for li, (sub, tts) in enumerate(s['lines']):
-        items.append(dict(scene=s['scene'], sub=sub, tts=tts or sub, id=f'{si:02d}_{li:02d}'))
+        items.append(dict(scene=s['scene'], sub=sub, tts=tts or sub, id=f'{si:02d}_{li:02d}',
+                          rate=s.get('rate', a.rate), style=s.get('style', a.style)))
 
 def gen(it):
     p = f"{out}/{it['id']}.mp3"; meta = p + '.txt'
-    key = f"{a.rate}|{a.style}|{it['tts']}"
+    key = f"{it['rate']}|{it['style']}|{it['tts']}"
     if os.path.exists(p) and os.path.exists(meta) and open(meta).read() == key:
         return
     for k in range(5):
         try:
-            synth(it['tts'], p, a.rate, extra=EXTRA); open(meta, 'w').write(key); return
+            synth(it['tts'], p, it['rate'], extra=extra(it['style'])); open(meta, 'w').write(key); return
         except Exception as e:
             print('retry', it['id'], str(e)[:200]); time.sleep(2 + 2 * k)
     raise SystemExit(f"failed {it['id']}")

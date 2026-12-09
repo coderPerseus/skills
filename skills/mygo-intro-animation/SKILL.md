@@ -1,6 +1,6 @@
 ---
 name: mygo-intro-animation
-description: Build a first-run / install intro animation ("安装动画", "开场动画", "首次启动动画", onboarding intro) for a myGo native-UI macOS app - the product name hand-written over a full-screen transparent window with a breathing aurora, letters morphing into the logo, then the logo flying into the main window as it fades in. Use when the user wants an intro / launch / install animation for a myGo (github.com/egoist/mygo) app, or to port popMind's or Windeck's intro to another product.
+description: Builds a first-run intro animation for a myGo (github.com/egoist/mygo) macOS app - the product name hand-written over a breathing aurora, letters morphing into the logo, the logo flying into the main window as it fades in. Use when the user wants an install, launch or onboarding intro ("安装动画", "开场动画", "首次启动动画") for a myGo app, or to port popMind's or Windeck's intro to another product.
 ---
 
 # myGo intro animation
@@ -43,12 +43,18 @@ the letter to *move into place and change*, not disappear.
 
 ## Building it
 
-Start from `references/popmind_onboarding.go.txt` and `references/popmind_glyphs.go.txt` (copy, rename
-the package and identifiers, adapt); `references/popmind_render_test.go.txt` renders frames and
-`references/fade_window.go.txt` fades a window without native code. The live sources, when present:
-`~/code/personal/popMind/internal/views/onboarding*.go` (+ `launcher.go`: `ShowTransparent`, `FadeIn`,
-`introLogo`; `main.go`: the dev menu item) and `~/code/personal/Windeck/intro*.go` (cards variant,
-hand-over to an onboarding window or the switcher). Pieces:
+Start from the references (copy, rename the package and identifiers, adapt):
+
+| File | What it is |
+|---|---|
+| [references/popmind_onboarding.go.txt](references/popmind_onboarding.go.txt) | The intro window, timeline, aurora shader, hand-over |
+| [references/popmind_glyphs.go.txt](references/popmind_glyphs.go.txt) | Pen helpers, word glyphs, logo strokes, morphs |
+| [references/popmind_render_test.go.txt](references/popmind_render_test.go.txt) | Renders frames to PNG for checking |
+| [references/fade_window.go.txt](references/fade_window.go.txt) | Fades a window without a native bridge |
+
+If the popMind or Windeck checkouts exist locally, their newer sources win: popMind
+`internal/views/onboarding*.go` (plus `launcher.go`: `ShowTransparent`, `FadeIn`, `introLogo`; `main.go`:
+the dev menu item) and Windeck `intro*.go` (cards variant). Pieces:
 
 ### 1. The logo as strokes
 

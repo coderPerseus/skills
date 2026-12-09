@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const reference = readFileSync(new URL('../reference/chrome-steps.md', import.meta.url), 'utf8');
+const reference = readFileSync(new URL('../references/chrome-steps.md', import.meta.url), 'utf8');
 const youtube = reference.split('## YouTube\n')[1].split('## 视频号\n')[0];
 const snippet = youtube.match(/```js\n([\s\S]*?)```/)[1];
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;

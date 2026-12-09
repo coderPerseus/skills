@@ -1,6 +1,6 @@
 ---
 name: seo-geo-playbook
-description: Audit, design, implement, and verify production-grade Technical SEO and Generative Engine Optimization (GEO / AI Search optimization for ChatGPT Search, Perplexity, Claude, Google AI Overviews, Kimi, Metaso) for web apps, multi-locale Next.js sites, SaaS products, and browser extensions ("做SEO", "GEO优化", "大模型搜索优化", "多语言SEO", "llms.txt", "sitemap/robots/hreflang/JSON-LD", "SEO验收测试"). Use when building or auditing a product website's search visibility, structured data, multilingual indexing, AI crawler endpoints, high-information-gain landing pages, or automated SEO regression gates.
+description: Audits, designs, implements and verifies production-grade Technical SEO and Generative Engine Optimization (GEO / AI Search optimization for ChatGPT Search, Perplexity, Claude, Google AI Overviews, Kimi, Metaso) for web apps, multi-locale Next.js sites, SaaS products, and browser extensions ("做SEO", "GEO优化", "大模型搜索优化", "多语言SEO", "llms.txt", "sitemap/robots/hreflang/JSON-LD", "SEO验收测试"). Use when building or auditing a product website's search visibility, structured data, multilingual indexing, AI crawler endpoints, high-information-gain landing pages, or automated SEO regression gates.
 ---
 
 # Product SEO & GEO Playbook
@@ -40,7 +40,7 @@ Before touching code, collect or define:
 
 ## Phase 2: Technical SEO & Multi-Locale SSR Foundation
 
-Start from `references/nextjs-seo-foundation.ts.txt` and adapt identifiers to the target repo.
+Start from [references/nextjs-seo-foundation.ts.txt](references/nextjs-seo-foundation.ts.txt) (`seo.ts`, `robots.ts`, `sitemap.ts`, `llms.ts`, JSON-LD, `SeoTable`, IndexNow) and adapt identifiers to the target repo.
 
 ### 1. Server-Rendered `<html lang>` & Strict URL-Locale Authority
 - Render `<html lang={locale}>` directly in the server `app/[locale]/layout.tsx`. Never hardcode `<html lang="zh-CN">` in a root layout and patch it via client-side `useEffect`.
@@ -108,7 +108,7 @@ Design pages so both human readers and RAG retrievers extract structured facts i
 
 ## Phase 4: Verification (Two-Tier Automated Gate)
 
-Never declare SEO/GEO work complete without running both test suites from `references/seo-verification-suite.ts.txt`:
+Never declare SEO/GEO work complete without running both test suites from [references/seo-verification-suite.ts.txt](references/seo-verification-suite.ts.txt):
 
 1. **Tier 1 — Unit Contract Suite (`tests/seo.test.ts`)**:
    - Verifies canonical URLs and reciprocal `hreflang` matrix across all `publicPaths × locales`.

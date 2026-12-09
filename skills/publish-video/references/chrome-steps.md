@@ -6,7 +6,7 @@
 ## 通用做法
 
 **上传视频（任何大小都适用）**：`file_upload` 工具单次上限 10MB，成片一般都超过，所以统一用下面的办法：
-1. 先起本地服务：`python3 -I <skill 目录>/scripts/serve_local.py <视频所在目录>`，在后台运行，监听 127.0.0.1:8765，发布完记得关掉。
+1. 先起本地服务：`python3 -I <skill>/scripts/serve_local.py <视频所在目录>`，在后台运行，监听 127.0.0.1:8765，发布完记得关掉。
 2. 在平台页面里用 `javascript_tool` 执行下面这段，把 `INPUT` 换成各平台对应的写法（见后文）：
 ```js
 const input = INPUT;
