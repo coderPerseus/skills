@@ -102,9 +102,10 @@ python <skill>/scripts/mix.py . --music-vol 0.12 # 用户要求背景声音小�
 
 - 渲染 1080p 静音视频，再和 `final_mix.wav` 合成 MP4。
 - 用 ffprobe 检查时长和分辨率，用 ebur128 检查响度。
-- 封面有两种做法：
+- 封面有三种做法：
   - Remotion 模板：改 `Cover.tsx` 顶部的四行文字，渲染出 16:9、4:3、3:4 三种比例，再转出 JPG（PNG 和 JPG 都交付）。
   - 用户要求用 ChatGPT 出封面：按 chatgpt-images.md 第 8 节写提示词，**生成后逐字核对**。
+  - 产品教程或评测类视频的封面，用 `product-cover` skill：用产品自己的 logo 和配色做出像官方出品的封面，不放插画和截图。
 - 封面要缩小到约 300px 宽检查一遍，确认在手机上也能看清。
 
 ### 9. 文档与交付
