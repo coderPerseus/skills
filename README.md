@@ -19,6 +19,7 @@ Inspired by [antfu/skills](https://github.com/antfu/skills): each skill lives in
 | [`zh-explainer-video`](./skills/zh-explainer-video) | 文章、论文或 AI 产品发布做成中文讲解/评测视频：调研实测、去 AI 腔写稿（可选 Codex + Gemini 重写）、豆包配音、ChatGPT 插画、Remotion 动画、混音、截图 QA，交付成片、封面、字幕和发布文案。 |
 | [`publish-video`](./skills/publish-video) | 成片发布到抖音、小红书、B站、YouTube、视频号和微信公众号：本地合规预检（字数、规格、极限词、导流、外链、AI 声明），在已登录的 Chrome 里逐平台填表并勾选 AI 声明，停在发布按钮前，用户说「发」才点发布。 |
 | [`product-cover`](./skills/product-cover) | 产品教程/评测视频的"官方感"封面：用产品自己的 logo 和配色，在已登录的 Chrome 里用 ChatGPT 图像生成一次出齐 3:4、16:9、4:3，不放插画和截图；脚本按比例命名、导出 PNG/JPG、生成手机缩略图并检查各平台裁切会不会切到字。 |
+| [`image-compress`](./skills/image-compress) | 批量压缩图片并按序号改名（`pstack-1`…）：默认转 WebP、保持原尺寸、中文小字不糊，也能出 JPG / PNG、限宽；先看页码定阅读顺序，压完裁一块小字检查。只用 Python 标准库，调用本机 cwebp / cjpeg / pngquant / ffmpeg / sips。 |
 
 More skills will land here over time. Each one is independently installable.
 
