@@ -1,7 +1,7 @@
 # 在用户已登录的 Chrome 里发布（默认执行方式）
 
 工具是 Claude in Chrome（`mcp__claude-in-chrome__*`），**每个平台单开一个标签页**，填好后留着，让用户自己核对。
-本文所有步骤和 JS 都在 2026-12-08 实测通过：抖音、小红书、B站、YouTube、视频号用的是 25MB 测试视频，公众号测的是图文。
+原流程于 2026-12-08 实测只填不发：抖音、小红书、B站、YouTube、视频号用的是 25MB 测试视频，公众号测的是图文。「否」分支更新后未在真实后台实测。
 
 ## 通用做法
 
@@ -20,7 +20,7 @@ input.files = dt.files; input.dispatchEvent(new Event('change', {bubbles: true})
 **输入文字**：先让输入框获得焦点（用 `find` 拿到 ref 后点击，或者执行 JS 的 `el.focus()`），再用 `computer type` 输入。直接用 JS 改 value，React 和 Vue 页面感知不到，不要这么做。
 **例外**：公众号的标题框用 JS focus 不生效，必须用**真实点击**。
 
-**每一步都要回读核对**：用 JS 读出标题、声明这些字段的实际值，确认和清单一致后再往下走。
+**每一步都要回读核对**：用 JS 读出标题、声明这些字段的实际值，以 `PLAN.platforms.<平台>.ai_generated` 为预期，不看顶层默认值。遇到声明缺失、与预期不符或控件找不到，先停下请用户核对，不继续发布。
 
 **停在发布前**：截图（`save_to_disk: true`），把截图和核对结果发给用户。**用户说「发」之后才点发布按钮。**
 
@@ -31,7 +31,7 @@ input.files = dt.files; input.dispatchEvent(new Event('change', {bubbles: true})
 - 上传：`INPUT = document.querySelector('input[type=file]')`。上传后页面会跳到 `/content/post/video`。
 - 标题：textbox「填写作品标题,为作品获得更多流量」，限 30 字。
 - 简介和话题：编辑器是 `.zone-container[contenteditable=true]`。先 `focus()`，再用 type 输入；话题写成 `#话题`，输完按一下空格确认。
-- AI 声明：点「请选择自主声明」，然后执行：
+- AI 声明：仅在该平台值为 `true` 时点「请选择自主声明」并执行下方示例；`false` 选「无需添加自主声明」，确认未显示「作者声明：内容由AI生成」。
 ```js
 const m = document.querySelector('.semi-modal');
 [...m.querySelectorAll('label')].find(l => l.innerText.trim() === '内容由AI生成').click();
@@ -47,7 +47,7 @@ await new Promise(r => setTimeout(r, 300));
 - 地址：`https://creator.xiaohongshu.com/publish/publish?source=official`
 - 上传：`INPUT = document.querySelector('input.upload-input[type=file]') || document.querySelector('input[type=file]')`
 - 标题：textbox「填写标题会有更多赞哦」，限 20 字。正文是标题下面那个 textbox。
-- AI 声明（**不要选「来源转载」**）：
+- AI 声明：`true` 执行下方示例，**不要用「来源转载」替代 AI 声明**；`false` 不添加 AI 声明，并确认表单未选中该标签。旧草稿已选中时先清除，无法清除就停下。
 ```js
 const trig = [...document.querySelectorAll('*')].find(e => e.children.length <= 2 && (e.innerText||'').trim() === '添加内容类型声明');
 trig.scrollIntoView({block: 'center'}); trig.click();
@@ -61,11 +61,12 @@ await new Promise(r => setTimeout(r, 800));
 - 地址：`https://member.bilibili.com/platform/upload/video/frame`
 - 上传：`INPUT = [...document.querySelectorAll('input[type=file]')].find(i => /mp4/.test(i.accept))`
 - 标题：input「请输入稿件标题」，默认填的是文件名。用 triple_click 选中后输入，覆盖原内容，限 80 字。
-- 创作声明（必填）：点 input「请选择符合您视频内容的创作声明」，然后执行：
+- 创作声明（必填）：点 input「请选择符合您视频内容的创作声明」。将示例中的 `AI_GENERATED` 替换为当前平台的布尔值：
 ```js
-[...document.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.innerText||'').trim() === '含AI生成内容' && e.offsetWidth > 0).pop().click();
+const expected = AI_GENERATED ? '含AI生成内容' : '内容无需标注';
+[...document.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.innerText||'').trim() === expected && e.offsetWidth > 0).pop().click();
 ```
-  核对：`document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').value === '含AI生成内容'`
+  核对：`document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').value` 应等于上面的 `expected`
 - 分区会按内容自动识别（实测识别为「科技数码」），要核对是否正确。标签用 textbox「按回车键Enter创建标签」，输一个按一次回车，共 1–10 个。简介限 2000 字。
 - 投稿：「立即投稿」。**一定要等「上传完成」再点**，否则页面会进入「上传完后自动提交」的状态。
 
@@ -73,16 +74,24 @@ await new Promise(r => setTimeout(r, 800));
 - 地址：`https://www.youtube.com/upload`，打开后会跳转到 Studio。跳转后要重新执行 JS，第一次执行会被打断。
 - 上传：`INPUT = document.querySelector('ytcp-uploads-file-picker input[type=file]') || document.querySelector('input[type=file]')`。**只要一上传，就会生成一条私享草稿。**
 - 标题：先执行 `document.querySelector('ytcp-uploads-dialog #title-textarea #textbox').focus(); document.execCommand('selectAll')`，再用 type 输入。限 100 字，不能包含 `<` `>`。
-- 受众和 AI 声明：
+- 受众和 AI 声明：将示例中的 `AI_GENERATED` 替换为 `PLAN.platforms.youtube.ai_generated` 的布尔值，不要加引号。
 ```js
+const aiGenerated = AI_GENERATED;
+if (typeof aiGenerated !== 'boolean') throw new Error('AI 声明必须是布尔值');
 const d = document.querySelector('ytcp-uploads-dialog');
-d.querySelector("tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']").click();
-let yes = d.querySelector("tp-yt-paper-radio-button[name='VIDEO_HAS_ALTERED_CONTENT_YES']");
-if (!yes || !yes.offsetWidth) { d.querySelector('#toggle-button').click(); await new Promise(r => setTimeout(r, 1200));
-  yes = d.querySelector("tp-yt-paper-radio-button[name='VIDEO_HAS_ALTERED_CONTENT_YES']"); }
-yes.click();
+const audience = d.querySelector("tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']");
+audience.click();
+const choice = aiGenerated ? 'YES' : 'NO';
+const findRadio = value => d.querySelector(`tp-yt-paper-radio-button[name='VIDEO_HAS_ALTERED_CONTENT_${value}']`);
+if (!findRadio(choice)?.offsetWidth) {
+  d.querySelector('#toggle-button').click();
+  await new Promise(r => setTimeout(r, 1200));
+}
+const radio = findRadio(choice);
+if (!radio?.offsetWidth) throw new Error('找不到预期的 AI 声明选项');
+radio.click();
 ```
-  核对：两个元素的 `aria-checked` 都是 `"true"`。
+  核对：受众和预期的 AI 选项都须为 `aria-checked="true"`，相反的选项不能为 `"true"`。
 - 发布：一路点「下一步」（`#next-button`）到公开范围那一页，选公开范围，**等进度显示上传完成**再点 `#done-button`。
 
 ## 视频号
@@ -91,17 +100,19 @@ yes.click();
 - 上传：`INPUT = s.querySelector('input[type=file]')`
 - 描述：`s.querySelector('.input-editor')`，先 `click()` 再 `focus()`，然后用 type 输入。
 - 短标题：`s.querySelector('input[placeholder*="短标题"]')`，focus 后输入，6–16 字。
-- AI 声明和隐藏位置：
+- AI 声明和隐藏位置：将 `AI_GENERATED` 替换为该平台的布尔值；`false` 时不加 AI 标注，如草稿已有 AI 标注，先清除，否则停下。
 ```js
 const leaf = t => [...s.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.textContent||'').trim() === t);
-leaf('选择视频标注')[0].click(); await new Promise(r => setTimeout(r, 700));
-leaf('含AI生成内容').filter(e => e.offsetWidth > 0).pop().click();
+if (AI_GENERATED) {
+  leaf('选择视频标注')[0].click(); await new Promise(r => setTimeout(r, 700));
+  leaf('含AI生成内容').filter(e => e.offsetWidth > 0).pop().click();
+}
 const wrap = s.querySelector('.post-position-wrap'); (wrap.querySelector('.position-display') || wrap.firstElementChild).click();
 await new Promise(r => setTimeout(r, 1000));
 const no = [...s.querySelectorAll('.name')].filter(e => e.textContent.trim() === '不显示位置');
 (no.find(e => e.offsetWidth > 0) || no[0]).click();
 ```
-  核对：`wrap.innerText` 是「不显示位置」，同时 `leaf('含AI生成内容')` 里有 class 为 `select-value` 的元素。
+  核对：`wrap.innerText` 是「不显示位置」，同时检查 AI 标签的选中状态：`leaf('含AI生成内容').some(e => e.classList.contains('select-value'))` 应和该平台布尔值一致。
 - 发表：点「发表」。之后可能弹出「需管理员扫码验证」，这一步**要用户用微信扫码**。另一个按钮「保存草稿」是存草稿。
 
 ## 公众号（图文）
@@ -114,6 +125,6 @@ location.href = '/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1&type
 - 首次打开可能会弹出功能介绍，点「我知道了」关掉。
 - 标题：`textarea#title`，**必须真实点击**才能获得焦点；点进去后按 cmd+a，再输入，限 64 字。作者限 8 字。
 - 正文：先**真实点击**正文区域（`.ProseMirror`），按 cmd+a 全选，再执行 `document.execCommand('insertHTML', false, html)`。html 用 Markdown 渲染出来的带内联样式的 HTML，可以用 `sau article render --theme ...` 或 wenyan 生成。合成的 paste 事件不起作用。
-  核对：页面文本「正文字数」不为 0，正文末尾有 AI 辅助说明。
+  核对：页面文本「正文字数」不为 0；平台值为 `true` 时，正文末尾有 AI 辅助说明。
 - 封面、摘要在「文章设置」里。
 - 发表：点「发表」后，按实际情况选「声明创作来源」，**管理员要用微信扫码**。

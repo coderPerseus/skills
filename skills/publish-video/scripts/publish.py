@@ -70,7 +70,7 @@ def abspath(v, base: Path) -> str | None:
 
 
 def build_args(platform: str, item: dict, base: Path, prepare: bool) -> list[str]:
-    ai = bool(item.get("ai_generated"))
+    ai = item["ai_generated"]
     tags = ",".join(item.get("tags") or [])
     sched = item.get("schedule")
     a: list[str] = ["--account", ACCOUNT]
@@ -196,13 +196,16 @@ def cmd_go(ns, prepare: bool):
         die("真正发布必须带 --yes（先用 prepare 看截图，用户确认后再 publish）")
     if not preflight(manifest_path, ps):
         die("预检有 error，已停止。改好清单后重试。")
+    if "tencent" in ps:
+        tencent = SAU_HOME / "uploader/tencent_uploader/main.py"
+        if not tencent.is_file() or "# publish-video: per-platform AI disclosure" not in tencent.read_text(encoding="utf-8"):
+            die("视频号上传器缺少 AI 声明更新。请先运行 scripts/apply_patch.sh。")
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = Path(ns.out).expanduser() if ns.out else manifest_path.parent / "publish-runs" / f"{stamp}-{'prepare' if prepare else 'publish'}"
     out.mkdir(parents=True, exist_ok=True)
 
     env = os.environ.copy()
-    env["SAU_AI_CONTENT"] = "1" if manifest.get("ai_generated") else "0"
     env["SAU_STRICT_DECLARATION"] = "1"
     env["PYTHONUNBUFFERED"] = "1"
     if prepare:
@@ -217,7 +220,10 @@ def cmd_go(ns, prepare: bool):
         # bilibili 走 biliup 接口，没有浏览器；其余平台在需要人看/人扫码时开可见窗口
         if p != "bilibili" and (ns.hold or ns.headed or (p in NEEDS_HEADED and not prepare)):
             args.append("--headed")
-        code = run_sau(p, args, env, out / f"{p}.log")
+        platform_env = {**env, "SAU_AI_CONTENT": "1" if item["ai_generated"] else "0"}
+        # 清单为准：不让外部 SAU 环境变量覆盖 B 站创作声明。
+        platform_env.pop("SAU_BILI_STATEMENT_ID", None)
+        code = run_sau(p, args, platform_env, out / f"{p}.log")
         results[p] = {"exit_code": code, "log": str(out / f"{p}.log")}
         shot = out / "screenshots" / f"{p}.png"
         if shot.exists():

@@ -1,0 +1,14 @@
+diff --git a/uploader/tencent_uploader/main.py b/uploader/tencent_uploader/main.py
+index 9a4b543..d956963 100644
+--- a/uploader/tencent_uploader/main.py
++++ b/uploader/tencent_uploader/main.py
+@@ -792,6 +792,9 @@ class TencentBaseUploader(BaseVideoUploader):
+         # 视频号「视频标注」下拉：本项目成片经 AI 处理（TTS 配音、AI 字幕、AI 前贴片），
+         # 依平台合规要求如实选「含AI生成内容」（与「内容为转载」等并列，选定即可、无需填写来源）。
+         # 注意：这与上方独立的「声明原创」复选框是两个不同字段，本项目走 AI 标注、不勾原创声明。
++        # publish-video: per-platform AI disclosure
++        if "SAU_AI_CONTENT" in os.environ and not ai_content():
++            return
+         label_text = getattr(self, "content_label", None) or "含AI生成内容"
+         try:
+             entry = page.get_by_text("选择视频标注", exact=True).first
