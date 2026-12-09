@@ -404,8 +404,8 @@ const edgeApi = (config: Config) =>
 const edgePublicVersion = async (config: Config) => {
   const crxId = setting(config, "EDGE_CRX_ID");
   if (!crxId) return null;
-  const { response, body } = await requestJson(
-    `https://microsoftedge.microsoft.com/addons/getproductdetailsbycrxid/${crxId}`,
+  const { response, body } = await withNetworkRetry("Edge store version", () =>
+    requestJson(`https://microsoftedge.microsoft.com/addons/getproductdetailsbycrxid/${crxId}`),
   );
   const version = (body as { version?: string } | null)?.version;
   return response.ok && version ? version : null;
@@ -420,7 +420,9 @@ const edgeOperation = async (config: Config, start: () => Promise<Response>, sta
   }
   let result: Record<string, unknown> = {};
   for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
-    const { body } = await requestJson(statusUrl(operationId), { headers: edgeHeaders(config) });
+    const { body } = await withNetworkRetry("Edge operation status", () =>
+      requestJson(statusUrl(operationId), { headers: edgeHeaders(config) }),
+    );
     result = (body as Record<string, unknown>) ?? {};
     if (result.status !== "InProgress") break;
     await sleep(POLL_INTERVAL_MS);
@@ -475,13 +477,16 @@ const edgeStore = async (config: Config, release: Release, options: RunOptions):
   const notes = [setting(config, "EDGE_CERT_NOTES"), release.notes.slice(0, 1_900)].filter(Boolean).join("\n\n");
   const publish = await edgeOperation(
     config,
+    // A duplicate submit after a lost response comes back as InProgressSubmission, handled below.
     () =>
-      fetch(`${api}/submissions`, {
-        method: "POST",
-        headers: { ...headers, "content-type": "application/json" },
-        body: JSON.stringify({ notes }),
-        signal: AbortSignal.timeout(120_000),
-      }),
+      withNetworkRetry("Edge submit", () =>
+        fetch(`${api}/submissions`, {
+          method: "POST",
+          headers: { ...headers, "content-type": "application/json" },
+          body: JSON.stringify({ notes }),
+          signal: AbortSignal.timeout(120_000),
+        }),
+      ),
     (id) => `${api}/submissions/operations/${id}`,
   );
   log(`Edge publish: ${describe(publish.result)}`);
