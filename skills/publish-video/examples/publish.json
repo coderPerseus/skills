@@ -1,0 +1,18 @@
+{
+  "video": "final.mp4",
+  "cover_portrait": "cover_3x4.png",
+  "cover_landscape": "cover_4x3.png",
+  "title": "11 月 AI 大模型现状，一条视频看懂",
+  "desc": "从 GPT、Gemini 到国产模型，这个月的更新、体验和额度变化。",
+  "tags": ["AI", "大模型", "科技"],
+  "ai_generated": true,
+  "schedule": null,
+  "platforms": {
+    "douyin": {},
+    "xiaohongshu": {"title": "11月AI大模型现状一条看懂"},
+    "bilibili": {"tid": 231, "cover_landscape": "cover_16x9.png"},
+    "youtube": {"visibility": "public", "playlist": "AI 月报", "cover_landscape": "cover_16x9.png"},
+    "tencent": {"short_title": "11月AI大模型现状"},
+    "wechat": {"article": "article.md", "digest": "这个月大模型的更新、体验和额度变化", "author": "幸运的蜗牛"}
+  }
+}
