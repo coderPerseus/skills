@@ -7,8 +7,9 @@
 无人值守方式（social-auto-upload 独立浏览器，需在 sau 里单独扫码登录）：
   python3 publish.py check   [--platforms ...]                 # 检查各平台登录态
   python3 publish.py login   --platforms douyin                # 打开扫码登录（需要用户扫码）
-  python3 publish.py prepare <manifest.json> [--hold]          # 只填不发：填完截图，不点发布
-  python3 publish.py publish <manifest.json> --yes             # 真正发布（必须带 --yes）
+  python3 publish.py prepare <manifest.json> [--hold]          # 只填不发：填完截图，不点发布；--hold 保持窗口等用户自己点
+
+最终发布永远由用户自己点。`publish` 子命令已停用，调用会直接报错退出。
 
 环境变量 SAU_HOME 指向 social-auto-upload 仓库（默认 ~/code/social-auto-upload），
 SAU_ACCOUNT 为本地账号别名（默认 main）。
@@ -192,8 +193,8 @@ def cmd_go(ns, prepare: bool):
     manifest_path = Path(ns.manifest).expanduser().resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     ps = platforms_arg(ns.platforms, manifest)
-    if not prepare and not ns.yes:
-        die("真正发布必须带 --yes（先用 prepare 看截图，用户确认后再 publish）")
+    if not prepare:
+        die("本 skill 不替用户发布。用 prepare --hold 填好，由用户自己在窗口里点发布。")
     if not preflight(manifest_path, ps):
         die("预检有 error，已停止。改好清单后重试。")
     if "tencent" in ps:
@@ -252,7 +253,7 @@ def main():
         if name == "prepare":
             s.add_argument("--hold", action="store_true", help="填完后保持窗口，等人自己点发布")
         else:
-            s.add_argument("--yes", action="store_true", help="确认真正发布")
+            s.add_argument("--yes", action="store_true", help="已停用：最终发布永远由用户自己点")
     ns = ap.parse_args()
     if ns.cmd == "plan":
         return cmd_plan(ns)
@@ -263,8 +264,7 @@ def main():
     if ns.cmd == "prepare":
         ns.yes = False
         return cmd_go(ns, prepare=True)
-    ns.hold = False
-    return cmd_go(ns, prepare=False)
+    die("本 skill 不替用户发布：最终发布永远由用户自己点。用 prepare --hold 填好，由用户自己在窗口里点发布。")
 
 
 if __name__ == "__main__":
