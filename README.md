@@ -14,6 +14,7 @@ Agent skills that work in both **Claude Code** and **OpenAI Codex CLI** from one
 | [`polish-spoken-video`](./skills/polish-spoken-video) | 精修口播 / 录屏视频：去卡顿、重说和空白，保留演示，加柔和灰底字幕，直接交付成片。 | ffmpeg (libass), MLX Whisper |
 | [`product-cover`](./skills/product-cover) | 产品教程 / 评测视频的"官方感"封面：产品 logo + 三行字 + 品牌色光晕，ChatGPT 一次出齐 3:4、16:9、4:3，并检查平台裁切。 | Claude in Chrome, Pillow |
 | [`publish-video`](./skills/publish-video) | 成片发布到抖音、小红书、B站、YouTube、视频号和公众号：本地合规预检，在已登录的 Chrome 里逐平台填表、勾选 AI 声明，最终发布由用户自己点。 | Python 3.10+, ffprobe, Claude in Chrome |
+| [`rex-review`](./skills/rex-review) | 用 Rex Lua 并行审查单个或多个 GitHub PR，默认 Claude Code / OMP / Codex 三路独立初审 + Codex 独立复核，输出中文汇总报告。 | gh, Git, Python 3, Rex, Claude / OMP / Codex CLI |
 | [`seo-geo-playbook`](./skills/seo-geo-playbook) | Technical SEO + GEO for multi-locale Next.js sites: SSR `hreflang`, AI-crawler `robots.txt`, `/llms.txt`, JSON-LD, IndexNow, two-tier verification gate. | — |
 | [`surger`](./skills/surger) | Terminal-first Surge for Mac assistant: network diagnosis, node checks, safe profile edits, reloads, DNS and TUN troubleshooting. | Surge for Mac |
 | [`tweetapi`](./skills/tweetapi) | Query public X/Twitter data (users, tweets, search, lists, communities, trends) through the TweetAPI REST API with `curl`. | `TWEETAPI_API_KEY` |

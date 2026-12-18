@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rex Review"
+  short_description: "用 Rex 批量并行审查 GitHub PR，由 Codex 独立复核并输出中文报告"
+  default_prompt: "使用 $rex-review 审查这些 GitHub PR，汇总已确认问题、失败角色和覆盖范围。"
