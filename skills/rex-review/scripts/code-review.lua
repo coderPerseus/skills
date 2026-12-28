@@ -31,9 +31,8 @@ if limit == nil then limit = 5 end
 assert(type(limit) == "number" and limit >= 1 and limit == math.floor(limit),
   "concurrency must be a positive integer")
 
-local defaults = {correctness = "claude", standards = "omp", spec = "codex", verification = "codex"}
--- Keep the original slot names for --roles and JSON compatibility.
-local reviewers = {"correctness", "standards", "spec"}
+local defaults = {codex = "codex", omp = "omp", verification = "codex"}
+local reviewers = {"codex", "omp"}
 local reviewBrief = "独立完成整份 PR 的完整代码审查，覆盖所有变更和相关调用路径。" ..
   "逐条核对需求，检查遗漏、偏差和超范围行为，需求缺失时继续其余检查。" ..
   "检查业务逻辑、边界条件、异常处理、重试、权限与数据安全、性能和并发、兼容性和回归风险、" ..
@@ -49,7 +48,7 @@ end
 for role, default in pairs(defaults) do
   local settings = (cfg.roles or {})[role] or {}
   local provider = settings.provider or default
-  assert(provider == "codex" or provider == "claude" or provider == "omp", "unknown provider for " .. role)
+  assert(provider == "codex" or provider == "omp", "unknown provider for " .. role)
   assert(role ~= "verification" or provider == "codex", "verification requires codex")
   assert(settings.model == nil or (type(settings.model) == "string" and settings.model:match("%S")),
     "invalid model for " .. role)
@@ -68,17 +67,11 @@ local function agent(s, role, brief)
       s.patchDir = s.patchDir or output(rex.exec.start({"mktemp", "-d", "-t", "rex-review"}):wait(), "create patch directory")
       local patch = s.patchDir .. "/review.diff"
       local diff = git(s.repo, "diff", "--no-ext-diff", "--no-textconv", "--ignore-submodules=none",
-        "--unified=40", "--output=" .. patch, s.record.mergeBase, s.record.head, "--")
+        "--unified=10", "--output=" .. patch, s.record.mergeBase, s.record.head, "--")
       assert(diff.ok and diff.code == 0, "cannot prepare review diff")
       s.patch = patch
     end
-    if config.provider == "omp" then
-      argv = {"omp", "-p", "--mode", "text", "--no-session", "--no-tools", "--tools", "read,grep"}
-    else
-      argv = {"claude", "-p", "--output-format", "text", "--no-session-persistence", "--strict-mcp-config",
-        "--disable-slash-commands", "--permission-mode", "dontAsk", "--tools", "Read,Grep,Glob",
-        "--allowedTools", "Read,Grep,Glob", "--add-dir", s.patchDir}
-    end
+    argv = {"omp", "-p", "--mode", "text", "--no-session", "--no-tools", "--tools", "read,grep"}
     context = "用 Read 分段读取固定提交生成的完整 diff 文件 " .. s.patch ..
       "。工作目录可供查阅 AGENTS.md、测试和调用方；可能与目标提交不同，无法从差异确认的判断标为待复核。"
   end
