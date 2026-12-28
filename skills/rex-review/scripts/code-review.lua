@@ -31,7 +31,7 @@ if limit == nil then limit = 5 end
 assert(type(limit) == "number" and limit >= 1 and limit == math.floor(limit),
   "concurrency must be a positive integer")
 
-local defaults = {codex = "codex", omp = "omp", verification = "codex"}
+local defaults = {codex = "codex", omp = "omp"}
 local reviewers = {"codex", "omp"}
 local reviewBrief = "独立完成整份 PR 的完整代码审查，覆盖所有变更和相关调用路径。" ..
   "逐条核对需求，检查遗漏、偏差和超范围行为，需求缺失时继续其余检查。" ..
@@ -49,7 +49,6 @@ for role, default in pairs(defaults) do
   local settings = (cfg.roles or {})[role] or {}
   local provider = settings.provider or default
   assert(provider == "codex" or provider == "omp", "unknown provider for " .. role)
-  assert(role ~= "verification" or provider == "codex", "verification requires codex")
   assert(settings.model == nil or (type(settings.model) == "string" and settings.model:match("%S")),
     "invalid model for " .. role)
   roles[role] = {provider = provider, model = settings.model}
@@ -110,27 +109,21 @@ local function advance(s)
     if job:running() then return end
   end
   local r = s.record
-  if s.jobs.verification then
-    r.report = output(s.jobs.verification:wait(), "verification")
-    r.status = #r.failures == 0 and "complete" or "partial"
-    return
-  end
-  local candidates = {}
-  for index, role in ipairs(reviewers) do
+  local okCount = 0
+  for _, role in ipairs(reviewers) do
     local job = s.jobs[role]
     if job then
       local ok, body = pcall(function() return output(job:wait(), role) end)
       if ok then
         r.reviews[role] = body
-        candidates[#candidates + 1] = "独立审查 " .. index .. "\n" .. body
+        okCount = okCount + 1
       else
         r.failures[#r.failures + 1] = body
       end
     end
   end
-  assert(#candidates > 0, table.concat(r.failures, "\n"))
-  s.jobs = {verification = agent(s, "verification", "先独立阅读完整差异和相关代码，再逐条验证或反证第一轮意见。以代码证据为准，不按票数判断。补充遗漏，合并重复根因，按严重性列出已证实的问题，另列未验证项和排除理由。\n" ..
-    table.concat(candidates, "\n\n") .. "\n缺失的审查：" .. table.concat(r.failures, "\n"))}
+  assert(okCount > 0, table.concat(r.failures, "\n"))
+  r.status = #r.failures == 0 and "complete" or "partial"
 end
 
 local batch = {ok = true, concurrency = limit, roles = roles, results = {}}
